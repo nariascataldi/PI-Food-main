@@ -4,6 +4,7 @@ const session = require('supertest-session');
 const app = require('../../src/app.js');
 const { Recipe, Diet } = require('../../src/db.js');
 const spoonacularService = require('../../src/services/spoonacular.service.js');
+const dummyJsonService = require('../../src/services/dummyjson.service.js');
 
 const agent = session(app);
 
@@ -36,6 +37,8 @@ const sampleApiRecipes = [
 
 describe('Recipe and Diet routes', () => {
   let origFetchSpoonacular;
+  let origFetchDummy;
+  let origFetchDummyById;
   let origRecipeFindAll;
   let origDietFindAll;
   let origRecipeCreate;
@@ -43,12 +46,16 @@ describe('Recipe and Diet routes', () => {
 
   beforeEach(() => {
     origFetchSpoonacular = spoonacularService.fetchSpoonacularRecipes;
+    origFetchDummy = dummyJsonService.fetchDummyJsonRecipes;
+    origFetchDummyById = dummyJsonService.fetchDummyJsonRecipeById;
     origRecipeFindAll = Recipe.findAll;
     origDietFindAll = Diet.findAll;
     origRecipeCreate = Recipe.create;
     addDietCalls = [];
 
     spoonacularService.fetchSpoonacularRecipes = async () => sampleApiRecipes;
+    dummyJsonService.fetchDummyJsonRecipes = async () => [];
+    dummyJsonService.fetchDummyJsonRecipeById = async () => null;
     Recipe.findAll = async () => [];
     Diet.findAll = async () => [
       { id: 1, title: 'vegan' },
@@ -65,6 +72,8 @@ describe('Recipe and Diet routes', () => {
 
   afterEach(() => {
     spoonacularService.fetchSpoonacularRecipes = origFetchSpoonacular;
+    dummyJsonService.fetchDummyJsonRecipes = origFetchDummy;
+    dummyJsonService.fetchDummyJsonRecipeById = origFetchDummyById;
     Recipe.findAll = origRecipeFindAll;
     Diet.findAll = origDietFindAll;
     Recipe.create = origRecipeCreate;

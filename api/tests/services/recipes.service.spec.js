@@ -1,11 +1,14 @@
 const { expect } = require('chai');
 const { Recipe, Diet } = require('../../src/db');
 const spoonacularService = require('../../src/services/spoonacular.service');
+const dummyJsonService = require('../../src/services/dummyjson.service');
 const recipesService = require('../../src/services/recipes.service');
 
 describe('recipes.service', () => {
   let origFetchSpoonacular;
   let origFetchById;
+  let origFetchDummy;
+  let origFetchDummyById;
   let origRecipeFindAll;
   let origRecipeCreate;
   let origDietFindAll;
@@ -13,14 +16,21 @@ describe('recipes.service', () => {
   beforeEach(() => {
     origFetchSpoonacular = spoonacularService.fetchSpoonacularRecipes;
     origFetchById = spoonacularService.fetchSpoonacularRecipeById;
+    origFetchDummy = dummyJsonService.fetchDummyJsonRecipes;
+    origFetchDummyById = dummyJsonService.fetchDummyJsonRecipeById;
     origRecipeFindAll = Recipe.findAll;
     origRecipeCreate = Recipe.create;
     origDietFindAll = Diet.findAll;
+
+    dummyJsonService.fetchDummyJsonRecipes = async () => [];
+    dummyJsonService.fetchDummyJsonRecipeById = async () => null;
   });
 
   afterEach(() => {
     spoonacularService.fetchSpoonacularRecipes = origFetchSpoonacular;
     spoonacularService.fetchSpoonacularRecipeById = origFetchById;
+    dummyJsonService.fetchDummyJsonRecipes = origFetchDummy;
+    dummyJsonService.fetchDummyJsonRecipeById = origFetchDummyById;
     Recipe.findAll = origRecipeFindAll;
     Recipe.create = origRecipeCreate;
     Diet.findAll = origDietFindAll;
@@ -97,5 +107,33 @@ describe('recipes.service', () => {
 
     expect(created.title).to.equal('Humita');
     expect(attached.map((d) => d.title)).to.deep.equal(['vegetarian', 'gluten free']);
+  });
+
+  it('getAllRecipes falls back to DummyJSON when Spoonacular returns empty or throws', async () => {
+    spoonacularService.fetchSpoonacularRecipes = async () => [];
+    dummyJsonService.fetchDummyJsonRecipes = async () => [{ id: 1, title: 'Dummy Pizza' }];
+    Recipe.findAll = async () => [{ id: 'uuid-1', title: 'DB Recipe' }];
+
+    const fromEmpty = await recipesService.getAllRecipes();
+    expect(fromEmpty.map((r) => r.title)).to.deep.equal(['Dummy Pizza', 'DB Recipe']);
+
+    spoonacularService.fetchSpoonacularRecipes = async () => {
+      throw new Error('Quota exceeded');
+    };
+    const fromError = await recipesService.getAllRecipes();
+    expect(fromError.map((r) => r.title)).to.deep.equal(['Dummy Pizza', 'DB Recipe']);
+  });
+
+  it('getRecipeById falls back to DummyJSON when Spoonacular returns null or throws', async () => {
+    spoonacularService.fetchSpoonacularRecipeById = async () => {
+      throw new Error('Unauthorized');
+    };
+    dummyJsonService.fetchDummyJsonRecipeById = async (id) => ({
+      id: Number(id),
+      title: 'Dummy Stir-Fry',
+    });
+
+    const match = await recipesService.getRecipeById('2');
+    expect(match).to.deep.equal({ id: 2, title: 'Dummy Stir-Fry' });
   });
 });

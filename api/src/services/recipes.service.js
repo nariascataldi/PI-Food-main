@@ -1,5 +1,6 @@
 const { Recipe, Diet } = require('../db');
 const spoonacularService = require('./spoonacular.service');
+const dummyJsonService = require('./dummyjson.service');
 
 /**
  * Fetches all recipes stored in PostgreSQL along with their associated diets.
@@ -18,12 +19,35 @@ async function getDbRecipes() {
 }
 
 /**
- * Returns combined recipes from Spoonacular and the local database.
+ * Fetches external recipes from Spoonacular first, automatically falling back
+ * to DummyJSON when API_KEY is missing, Spoonacular returns empty, or errors.
+ * @returns {Promise<Array<object>>}
+ */
+async function fetchExternalRecipes() {
+  try {
+    const spoonacularRecipes = await spoonacularService.fetchSpoonacularRecipes();
+    if (Array.isArray(spoonacularRecipes) && spoonacularRecipes.length > 0) {
+      return spoonacularRecipes;
+    }
+  } catch (error) {
+    // Fall back to DummyJSON if Spoonacular fails (e.g., quota/auth/network)
+  }
+
+  try {
+    return await dummyJsonService.fetchDummyJsonRecipes();
+  } catch (error) {
+    return [];
+  }
+}
+
+/**
+ * Returns combined recipes from external API (Spoonacular or DummyJSON fallback)
+ * and the local database.
  * @returns {Promise<Array<object>>}
  */
 async function getAllRecipes() {
   const [apiRecipes, dbRecipes] = await Promise.all([
-    spoonacularService.fetchSpoonacularRecipes(),
+    fetchExternalRecipes(),
     getDbRecipes(),
   ]);
   return apiRecipes.concat(dbRecipes);
@@ -57,7 +81,14 @@ async function getRecipeById(id) {
       const directMatch = await spoonacularService.fetchSpoonacularRecipeById(target);
       if (directMatch) return directMatch;
     } catch (error) {
-      // Fall back to cached/stubbed collection below
+      // Fall back to DummyJSON or cached/stubbed collection below
+    }
+
+    try {
+      const dummyMatch = await dummyJsonService.fetchDummyJsonRecipeById(target);
+      if (dummyMatch) return dummyMatch;
+    } catch (error) {
+      // Fall back to collection lookup below
     }
 
     const allRecipes = await getAllRecipes();
