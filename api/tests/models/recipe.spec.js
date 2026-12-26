@@ -1,103 +1,63 @@
-const { Recipe, conn } = require('../../src/db.js');
 const { expect } = require('chai');
+const { Recipe, Diet } = require('../../src/db.js');
 
 describe('Recipe model', () => {
-  before(() => conn.authenticate()
-    .catch((err) => {
-      console.error('Unable to connect to the database:', err);
-    }));
   describe('Validators', () => {
-    beforeEach(() => Recipe.sync({ force: true }));
-    describe('name', () => {
-      it('should throw an error if name is null', (done) => {
-        Recipe.create({})
-          .then(() => done(new Error('It requires a valid name')))
-          .catch(() => done());
+    it('should throw a validation error if title and summary are missing', async () => {
+      const recipe = Recipe.build({});
+      let err;
+      try {
+        await recipe.validate();
+      } catch (error) {
+        err = error;
+      }
+      expect(err).to.be.an('error');
+      const fields = err.errors.map((e) => e.path);
+      expect(fields).to.include('title');
+      expect(fields).to.include('summary');
+    });
+
+    it('should pass validation with valid title and summary and set defaults', async () => {
+      const recipe = Recipe.build({
+        title: 'Milanesa a la napolitana',
+        summary: 'Clasico plato argentino con salsa de tomate y queso.',
+        healthScore: 75,
       });
-      it('should work when its a valid name', () => {
-        Recipe.create({ name: 'Milanesa a la napolitana' });
+      await recipe.validate();
+      expect(recipe.title).to.equal('Milanesa a la napolitana');
+      expect(recipe.createInDb).to.equal(true);
+      expect(recipe.image).to.be.a('string').and.not.be.empty;
+    });
+
+    it('should throw a validation error if healthScore is out of 0..100 range', async () => {
+      const recipe = Recipe.build({
+        title: 'Receta invalida',
+        summary: 'Resumen de prueba',
+        healthScore: 150,
       });
+      let err;
+      try {
+        await recipe.validate();
+      } catch (error) {
+        err = error;
+      }
+      expect(err).to.be.an('error');
+      const fields = err.errors.map((e) => e.path);
+      expect(fields).to.include('healthScore');
     });
   });
 });
 
-
-/**
- * MODELO A SEGUIR - gerantonyk
- * 
- * const { Recipe, conn } = require('../../src/db.js');
-const { expect } = require('chai');
-
-describe('Recipe model', () => {
-  before(() => conn.authenticate()
-    .catch((err) => {
-      console.error('Unable to connect to the database:', err);
-    }));
-  describe('Validators', () => {
-    beforeEach(() => Recipe.sync({ force: true }));
-    describe('title', () => {
-      it('should throw an error if title is null', (done) => {
-        Recipe.create({})
-          .then(() => done(new Error('It requires a valid title')))
-          .catch(() => done());
-      });
-      it('should work when its a valid title and summary', (done) => {
-        Recipe.create({     
-          title: 'hola',
-          summary:'Hola'
-        }).then(() => done())
-        .catch(() => done(new Error('it should create a new recipe')));
-      });
-    });
-    describe('summary', () => {
-      it('should throw an error if summary is null', (done) => {
-        Recipe.create({})
-          .then(() => done(new Error('It requires a valid title')))
-          .catch(() => done());
-      });
-    });    
-    describe('score', () => {
-      it('should throw an error if score is not an interger', (done) => {
-        Recipe.create({
-          title: 'hola',
-          summary:'Hola',
-          score:'catorce'          
-        })
-          .then(() => done(new Error('It requires a valid title')))
-          .catch(() => done());
-      });
-      it('should work when its a valid score', (done) => {
-        Recipe.create({     
-          title: 'hola',
-          summary:'Hola',
-          score:10
-        }).then(() => done())
-        .catch(() => done(new Error('it should create a new recipe')));
-      });      
-    });  
-    describe('steps', () => {
-      it('should throw an error if steps is not a valid text', (done) => {
-        Recipe.create({
-          title: 'hola',
-          summary:'Hola',
-          score:false         
-        })
-          .then(() => done(new Error('It requires a valid steps')))
-          .catch(() => done());
-      });
-      it('should work when its a valid image', (done) => {
-        Recipe.create({     
-          title: 'hola',
-          summary:'Hola',
-          steps:"doce pasos"
-        }).then(() => done())
-        .catch(() => done(new Error('it should create a new recipe')));
-      });      
-    });              
+describe('Diet model', () => {
+  it('should require a title', async () => {
+    const diet = Diet.build({});
+    let err;
+    try {
+      await diet.validate();
+    } catch (error) {
+      err = error;
+    }
+    expect(err).to.be.an('error');
+    expect(err.errors[0].path).to.equal('title');
   });
 });
-
- * 
- * 
- * 
- */
