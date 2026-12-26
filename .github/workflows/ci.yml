@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  api-tests:
+    name: API Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install API dependencies
+        run: cd api && npm install --no-audit --no-fund
+
+      - name: Run API tests
+        run: cd api && npm run test:ci
+
+  client-tests-and-build:
+    name: Client Tests & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install client dependencies
+        run: cd client && npm install --no-audit --no-fund
+
+      - name: Run client tests
+        run: cd client && CI=true NODE_OPTIONS=--openssl-legacy-provider npm test
+
+      - name: Build client
+        run: cd client && NODE_OPTIONS=--openssl-legacy-provider npm run build

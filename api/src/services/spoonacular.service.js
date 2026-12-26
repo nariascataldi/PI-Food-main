@@ -1,12 +1,9 @@
 const axios = require('axios');
 const { API_KEY, API_RECIPES_INFO, API_INFORMATION } = require('../utils/config');
+const { cacheService } = require('./cache.service');
 
 const DEFAULT_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
-
-let recipesCache = {
-  data: null,
-  expiresAt: 0,
-};
+const RECIPES_CACHE_KEY = 'spoonacular:recipes';
 
 /**
  * Extracts normalized, deduplicated diet objects and boolean diet flags
@@ -82,10 +79,12 @@ function normalizeSpoonacularRecipe(elApi) {
  */
 async function fetchSpoonacularRecipes(options = {}) {
   const ttlMs = typeof options.ttlMs === 'number' ? options.ttlMs : DEFAULT_CACHE_TTL_MS;
-  const now = Date.now();
 
-  if (!options.forceRefresh && recipesCache.data && now < recipesCache.expiresAt) {
-    return recipesCache.data;
+  if (!options.forceRefresh) {
+    const cached = await cacheService.get(RECIPES_CACHE_KEY);
+    if (cached) {
+      return cached;
+    }
   }
 
   if (!API_KEY && !process.env.API_KEY) {
@@ -100,10 +99,7 @@ async function fetchSpoonacularRecipes(options = {}) {
   const results = Array.isArray(response?.data?.results) ? response.data.results : [];
   const normalized = results.map(normalizeSpoonacularRecipe);
 
-  recipesCache = {
-    data: normalized,
-    expiresAt: now + ttlMs,
-  };
+  await cacheService.set(RECIPES_CACHE_KEY, normalized, ttlMs);
 
   return normalized;
 }
@@ -124,17 +120,15 @@ async function fetchSpoonacularRecipeById(id) {
 }
 
 /**
- * Clears the in-memory Spoonacular recipes cache.
+ * Clears the Spoonacular recipes cache (in-memory and Redis if configured).
  */
 function clearCache() {
-  recipesCache = {
-    data: null,
-    expiresAt: 0,
-  };
+  return cacheService.clear();
 }
 
 module.exports = {
   DEFAULT_CACHE_TTL_MS,
+  RECIPES_CACHE_KEY,
   extractDiets,
   normalizeSpoonacularRecipe,
   fetchSpoonacularRecipes,

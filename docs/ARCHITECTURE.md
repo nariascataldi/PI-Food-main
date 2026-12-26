@@ -43,7 +43,8 @@ HTTP Request
                            ▼
 ┌─────────────────────────────────────────────────────────┐
 │ 3. Services (api/src/services/)                         │
-│    • spoonacular.service.js (API fetch + TTL cache)     │
+│    • cache.service.js       (Redis + memory TTL cache)  │
+│    • spoonacular.service.js (API fetch + cache adapter) │
 │    • recipes.service.js     (DB + API merge & lookup)   │
 │    • diets.service.js       (Diet seeding & queries)    │
 └──────────────────────────┬──────────────────────────────┘
@@ -89,7 +90,8 @@ sequenceDiagram
     end
 ```
 
-- **TTL Window**: Configurable in-memory expiration (e.g., 15–30 minutes) avoids stale data while protecting the daily Spoonacular quota.
+- **Adapter (`cache.service.js`)**: Uses Redis via `ioredis` when `REDIS_URL` is configured (`lazyConnect: true`, `maxRetriesPerRequest: 1`) and transparently falls back to an in-memory TTL `Map` when Redis is absent or unreachable.
+- **TTL Window**: Configurable expiration (default 10 minutes) avoids stale data while protecting the daily Spoonacular quota.
 - **Diet Normalization**: Per `README.md`, diet extraction inspects both the `diets` string array and the top-level boolean properties (`vegetarian`, `vegan`, `glutenFree`) returned when `addRecipeInformation=true` is enabled, deduplicating them into `{ title: string }[]`.
 - **Single-Recipe Fallback**: When a numeric ID is requested via `GET /recipes/:id`, the service checks the cached 100-recipe list first and can fall back to `GET /recipes/{id}/information` if not present in the cached slice.
 
@@ -186,10 +188,10 @@ flowchart TB
 - **Decision**: Separate routes, controllers, services, and Sequelize models.
 - **Consequence**: Services can be unit-tested with mocked Spoonacular responses, and controllers remain thin.
 
-### ADR-003: In-Memory TTL Cache for Spoonacular
-- **Context**: Spoonacular's free tier has a strict daily request limit, and `number=100` payloads are relatively static within a session.
-- **Decision**: Cache the normalized 100-recipe payload in memory with a TTL.
-- **Consequence**: Fast response times for `GET /recipes` and `GET /recipes/:id`, and protection against quota exhaustion.
+### ADR-003: Distributed Redis Cache with In-Memory TTL Fallback
+- **Context**: Spoonacular's free tier has a strict daily request limit, and `number=100` payloads are relatively static within a session. Multi-instance deployments also benefit from shared caching.
+- **Decision**: Add `cache.service.js` backed by Redis (`ioredis`) when `REDIS_URL` is set, with transparent fallback to an in-memory TTL `Map` when Redis is unavailable.
+- **Consequence**: Fast response times and quota protection in both single-process local development and multi-instance production environments.
 
 ### ADR-004: Client-Side Filtering, Sorting, and Pagination
 - **Context**: `README.md` prohibits delegating filtering, sorting, or pagination to Spoonacular query flags.
