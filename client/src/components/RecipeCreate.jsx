@@ -323,7 +323,7 @@ export default function RecipeCreate() {
                       type="button"
                       onClick={() => handleDietDelete(d)}
                       className={styles.chipRemove}
-                      aria-label={`Remove ${d}`}
+                      title={`Remove ${d}`}
                     >
                       X
                     </button>
