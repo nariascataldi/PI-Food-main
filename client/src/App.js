@@ -8,7 +8,7 @@ import {
 import LandingPage from './components/LandingPage';
 import Home from './components/Home';
 import RecipeCreate from './components/RecipeCreate';
-import Detail from './components/Datail';
+import Detail from './components/Detail';
 import Footer from './components/Footer';
 import About from './components/About';
 

@@ -1,0 +1,1215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>PI-Food — System Architecture</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #0d1321;
+        --surface: #151e30;
+        --surface-elevated: #1c2840;
+        --border: #2c3e5e;
+        --ink: #f5f2eb;
+        --muted: #9db2ce;
+        --accent: #fca311;
+        --accent-soft: #ffca6b;
+        --teal: #38bdf8;
+        --emerald: #34d399;
+        --font-display: Georgia, serif;
+        --font-sans: "Montserrat", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+
+      .scene {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+
+      #scene1 { z-index: 1; opacity: 1; }
+      #scene2 { z-index: 2; opacity: 0; }
+      #scene3 { z-index: 3; opacity: 0; }
+      #scene4 { z-index: 4; opacity: 0; }
+      #scene5 { z-index: 5; opacity: 0; }
+
+      /* Persistent Background Decoratives */
+      .bg-glow {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        filter: blur(90px);
+      }
+
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(to right, rgba(157, 178, 206, 0.05) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(157, 178, 206, 0.05) 1px, transparent 1px);
+        background-size: 80px 80px;
+      }
+
+      .ghost-word {
+        position: absolute;
+        font-family: var(--font-display);
+        font-weight: 900;
+        font-size: 260px;
+        letter-spacing: -0.04em;
+        color: rgba(245, 242, 235, 0.03);
+        pointer-events: none;
+        white-space: nowrap;
+        user-select: none;
+      }
+
+      /* Layout Container */
+      .scene-content {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        padding: 72px 96px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      /* Common Typography */
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .eyebrow-bar {
+        width: 36px;
+        height: 2px;
+        background: var(--accent);
+        display: inline-block;
+      }
+
+      .scene-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 24px;
+      }
+
+      .scene-title {
+        font-family: var(--font-display);
+        font-size: 68px;
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+        margin-top: 10px;
+      }
+
+      .scene-index {
+        font-family: var(--font-mono);
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mono {
+        font-family: var(--font-mono);
+      }
+
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ================= SCENE 1: HERO ================= */
+      .hero-main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 28px;
+        max-width: 1400px;
+      }
+
+      .hero-title {
+        font-family: var(--font-display);
+        font-size: 128px;
+        font-weight: 900;
+        line-height: 0.96;
+        letter-spacing: -0.04em;
+        color: var(--ink);
+      }
+
+      .hero-title .accent {
+        color: var(--accent);
+      }
+
+      .hero-subtitle {
+        font-size: 30px;
+        font-weight: 400;
+        line-height: 1.4;
+        color: var(--muted);
+        max-width: 1040px;
+      }
+
+      .hero-pills {
+        display: flex;
+        gap: 20px;
+        margin-top: 12px;
+      }
+
+      .hero-pill {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px 26px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 250px;
+      }
+
+      .pill-label {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .pill-value {
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      /* ================= SCENE 2: LAYERED BACKEND ================= */
+      .pipeline-grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 48px 1fr 48px 1fr 48px 1fr;
+        align-items: stretch;
+        gap: 0;
+        margin: 36px 0 24px 0;
+      }
+
+      .layer-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .layer-badge {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--bg);
+        background: var(--accent);
+        padding: 6px 14px;
+        border-radius: 6px;
+        align-self: flex-start;
+      }
+
+      .layer-badge.alt-teal {
+        background: var(--teal);
+      }
+
+      .layer-badge.alt-emerald {
+        background: var(--emerald);
+      }
+
+      .layer-name {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--ink);
+        letter-spacing: -0.02em;
+      }
+
+      .layer-file {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--muted);
+      }
+
+      .layer-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 6px;
+      }
+
+      .layer-item {
+        background: var(--surface-elevated);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px 16px;
+        font-family: var(--font-mono);
+        font-size: 17px;
+        line-height: 1.35;
+        color: var(--ink);
+      }
+
+      .layer-item .dim {
+        color: var(--muted);
+        font-family: var(--font-sans);
+        font-size: 17px;
+        display: block;
+        margin-top: 4px;
+      }
+
+      .arrow-col {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .arrow-glyph {
+        font-family: var(--font-mono);
+        font-size: 30px;
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      .scene-footer-note {
+        font-family: var(--font-mono);
+        font-size: 18px;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+        border-top: 1px solid var(--border);
+        padding-top: 18px;
+      }
+
+      /* ================= SCENE 3: HYBRID IDs & ERD ================= */
+      .erd-layout {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 36px;
+        margin: 32px 0 20px 0;
+        align-items: stretch;
+      }
+
+      .erd-diagram {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .erd-tables-row {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .erd-table {
+        background: var(--surface-elevated);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .erd-table-head {
+        background: rgba(252, 163, 17, 0.14);
+        border-bottom: 1px solid var(--border);
+        padding: 14px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .erd-table-name {
+        font-family: var(--font-mono);
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      .erd-table-tag {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--muted);
+      }
+
+      .erd-fields {
+        padding: 14px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .erd-field {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 17px;
+        color: var(--ink);
+      }
+
+      .erd-type {
+        color: var(--teal);
+      }
+
+      .erd-pk {
+        color: var(--accent);
+        font-weight: 700;
+      }
+
+      .junction-box {
+        background: var(--surface-elevated);
+        border: 1px dashed var(--accent);
+        border-radius: 12px;
+        padding: 18px 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .hybrid-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .hybrid-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .id-compare {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .id-card {
+        background: var(--surface-elevated);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .id-card-label {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--teal);
+        text-transform: uppercase;
+      }
+
+      .id-card-label.db {
+        color: var(--accent);
+      }
+
+      .id-code {
+        font-family: var(--font-mono);
+        font-size: 20px;
+        color: var(--ink);
+      }
+
+      .id-desc {
+        font-size: 19px;
+        color: var(--muted);
+        line-height: 1.35;
+      }
+
+      /* ================= SCENE 4: REACT / REDUX SPA FLOW ================= */
+      .spa-layout {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+        margin: 32px 0 20px 0;
+      }
+
+      .spa-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .panel-heading {
+        font-size: 30px;
+        font-weight: 700;
+        color: var(--ink);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .panel-sub {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--accent);
+      }
+
+      .route-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .route-row {
+        background: var(--surface-elevated);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 20px;
+        display: grid;
+        grid-template-columns: 170px 1fr;
+        gap: 16px;
+        align-items: center;
+      }
+
+      .route-path {
+        font-family: var(--font-mono);
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      .route-comp {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .route-detail {
+        font-size: 18px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .redux-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .redux-slice {
+        background: var(--surface-elevated);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .slice-key {
+        font-family: var(--font-mono);
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--teal);
+      }
+
+      .slice-desc {
+        font-size: 18px;
+        color: var(--muted);
+        line-height: 1.35;
+      }
+
+      .actions-bar {
+        background: var(--surface-elevated);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .actions-title {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .actions-copy {
+        font-family: var(--font-mono);
+        font-size: 17px;
+        color: var(--ink);
+        line-height: 1.45;
+      }
+
+      /* ================= SCENE 5: TECH STACK ================= */
+      .stack-grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 28px;
+        margin: 36px 0 24px 0;
+      }
+
+      .stack-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 34px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .stack-domain {
+        font-family: var(--font-mono);
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--accent);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .stack-items {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .stack-item {
+        background: var(--surface-elevated);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .stack-name {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .stack-ver {
+        font-family: var(--font-mono);
+        font-size: 17px;
+        color: var(--teal);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stack-foot {
+        font-size: 19px;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="14"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- ==================== SCENE 1: HERO ==================== -->
+      <section id="scene1" class="scene">
+        <div class="bg-grid" data-layout-ignore></div>
+        <div
+          class="bg-glow"
+          id="s1-glow"
+          data-layout-ignore
+          style="width: 720px; height: 720px; top: -180px; right: -120px; background: rgba(252, 163, 17, 0.16);"
+        ></div>
+        <div class="ghost-word" id="s1-ghost" data-layout-ignore style="bottom: -40px; right: 60px;">
+          PI-FOOD
+        </div>
+
+        <div class="scene-content">
+          <div class="eyebrow" id="s1-eyebrow">
+            <span class="eyebrow-bar"></span>
+            HENRY INDIVIDUAL PROJECT // SYSTEM ARCHITECTURE
+          </div>
+
+          <div class="hero-main">
+            <h1 class="hero-title" id="s1-title">
+              PI-<span class="accent">Food</span><br />Architecture
+            </h1>
+            <p class="hero-subtitle" id="s1-subtitle">
+              Full-stack recipe discovery &amp; creation platform pairing a React/Redux SPA with an Express REST API, PostgreSQL persistence, and Spoonacular integration.
+            </p>
+            <div class="hero-pills" id="s1-pills">
+              <div class="hero-pill">
+                <span class="pill-label">Frontend</span>
+                <span class="pill-value">React 17 + Redux 4 SPA</span>
+              </div>
+              <div class="hero-pill">
+                <span class="pill-label">Backend</span>
+                <span class="pill-value">Express 4 REST API</span>
+              </div>
+              <div class="hero-pill">
+                <span class="pill-label">Persistence</span>
+                <span class="pill-value">PostgreSQL + Sequelize</span>
+              </div>
+              <div class="hero-pill">
+                <span class="pill-label">External Data</span>
+                <span class="pill-value">Spoonacular API</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="scene-footer-note" id="s1-footer">
+            <span>client/ (:3000) &harr; api/ (:3001) &harr; PostgreSQL + Spoonacular</span>
+            <span class="num">01 / 05</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCENE 2: LAYERED BACKEND ==================== -->
+      <section id="scene2" class="scene">
+        <div class="bg-grid" data-layout-ignore></div>
+        <div
+          class="bg-glow"
+          id="s2-glow"
+          data-layout-ignore
+          style="width: 680px; height: 680px; bottom: -200px; left: -120px; background: rgba(56, 189, 248, 0.14);"
+        ></div>
+
+        <div class="scene-content">
+          <div class="scene-header">
+            <div>
+              <div class="eyebrow">
+                <span class="eyebrow-bar"></span>
+                BACKEND PIPELINE (api/)
+              </div>
+              <h2 class="scene-title" id="s2-title">Layered Request Flow</h2>
+            </div>
+            <div class="scene-index">02 / 05</div>
+          </div>
+
+          <div class="pipeline-grid">
+            <div class="layer-card" id="s2-l1">
+              <span class="layer-badge">01 ROUTES</span>
+              <div class="layer-name">Express Router</div>
+              <div class="layer-file">api/src/routes/index.js</div>
+              <div class="layer-list">
+                <div class="layer-item">
+                  GET /recipes
+                  <span class="dim">Optional ?title query filter</span>
+                </div>
+                <div class="layer-item">
+                  GET /recipes/:id
+                  <span class="dim">Single recipe detail lookup</span>
+                </div>
+                <div class="layer-item">
+                  POST /recipes &amp; GET /types
+                  <span class="dim">Create recipe &amp; list diets</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="arrow-col" id="s2-a1"><span class="arrow-glyph">&rarr;</span></div>
+
+            <div class="layer-card" id="s2-l2">
+              <span class="layer-badge alt-teal">02 CONTROLLERS</span>
+              <div class="layer-name">Handler Logic</div>
+              <div class="layer-file">Route Handlers &amp; Validation</div>
+              <div class="layer-list">
+                <div class="layer-item">
+                  Case-Insensitive Filter
+                  <span class="dim">Matches title, returns 404 if empty</span>
+                </div>
+                <div class="layer-item">
+                  ID Resolution
+                  <span class="dim">Finds recipe by API or DB ID</span>
+                </div>
+                <div class="layer-item">
+                  Diet Association
+                  <span class="dim">Links Diet records via addDiet()</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="arrow-col" id="s2-a2"><span class="arrow-glyph">&rarr;</span></div>
+
+            <div class="layer-card" id="s2-l3">
+              <span class="layer-badge">03 SERVICES</span>
+              <div class="layer-name">Data Aggregation</div>
+              <div class="layer-file">api/src/apiInfo/allData.js</div>
+              <div class="layer-list">
+                <div class="layer-item">
+                  getAllRecipes()
+                  <span class="dim">Merges 100 API + DB recipes</span>
+                </div>
+                <div class="layer-item">
+                  allDiets() / dietLoader()
+                  <span class="dim">Seeds Diet table on startup</span>
+                </div>
+                <div class="layer-item">
+                  Normalized DTO
+                  <span class="dim">Unified shape for SPA</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="arrow-col" id="s2-a3"><span class="arrow-glyph">&rarr;</span></div>
+
+            <div class="layer-card" id="s2-l4">
+              <span class="layer-badge alt-emerald">04 DATA SOURCES</span>
+              <div class="layer-name">DB &amp; External API</div>
+              <div class="layer-file">PostgreSQL + Spoonacular</div>
+              <div class="layer-list">
+                <div class="layer-item">
+                  PostgreSQL (food)
+                  <span class="dim">Sequelize ORM models</span>
+                </div>
+                <div class="layer-item">
+                  Spoonacular HTTPS
+                  <span class="dim">complexSearch?number=100</span>
+                </div>
+                <div class="layer-item">
+                  addRecipeInformation=true
+                  <span class="dim">Includes diets &amp; steps</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="scene-footer-note">
+            <span>Server boots on :3001 via conn.sync({ force: false }) + dietLoader()</span>
+            <span>Axios HTTPS + Sequelize</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCENE 3: HYBRID IDs & ERD ==================== -->
+      <section id="scene3" class="scene">
+        <div class="bg-grid" data-layout-ignore></div>
+        <div
+          class="bg-glow"
+          id="s3-glow"
+          data-layout-ignore
+          style="width: 640px; height: 640px; top: 180px; left: 620px; background: rgba(252, 163, 17, 0.12);"
+        ></div>
+
+        <div class="scene-content">
+          <div class="scene-header">
+            <div>
+              <div class="eyebrow">
+                <span class="eyebrow-bar"></span>
+                DATABASE SCHEMA &amp; IDENTITY
+              </div>
+              <h2 class="scene-title" id="s3-title">Hybrid IDs &amp; M:N ERD</h2>
+            </div>
+            <div class="scene-index">03 / 05</div>
+          </div>
+
+          <div class="erd-layout">
+            <div class="erd-diagram" id="s3-erd">
+              <div class="erd-tables-row">
+                <div class="erd-table">
+                  <div class="erd-table-head">
+                    <span class="erd-table-name">RECIPE</span>
+                    <span class="erd-table-tag">api/src/models/Recipe.js</span>
+                  </div>
+                  <div class="erd-fields">
+                    <div class="erd-field"><span><span class="erd-pk">PK</span> id</span><span class="erd-type">UUID (V4)</span></div>
+                    <div class="erd-field"><span>title</span><span class="erd-type">STRING NOT NULL</span></div>
+                    <div class="erd-field"><span>summary</span><span class="erd-type">TEXT NOT NULL</span></div>
+                    <div class="erd-field"><span>healthScore</span><span class="erd-type">INTEGER (0..100)</span></div>
+                    <div class="erd-field"><span>analyzedInstructions</span><span class="erd-type">JSON_ARRAY</span></div>
+                    <div class="erd-field"><span>createInDb</span><span class="erd-type">BOOLEAN (true)</span></div>
+                  </div>
+                </div>
+
+                <div class="erd-table">
+                  <div class="erd-table-head">
+                    <span class="erd-table-name">DIET</span>
+                    <span class="erd-table-tag">models/Diet.js</span>
+                  </div>
+                  <div class="erd-fields">
+                    <div class="erd-field"><span><span class="erd-pk">PK</span> id</span><span class="erd-type">INTEGER AUTO</span></div>
+                    <div class="erd-field"><span>title</span><span class="erd-type">STRING UNIQUE</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="junction-box">
+                <div>
+                  <div class="erd-table-name">RECIPES_DIETS (M:N Junction)</div>
+                  <div class="id-desc">Many recipes belong to many diets simultaneously</div>
+                </div>
+                <div class="mono" style="font-size: 18px; color: var(--teal);">
+                  recipeId (UUID FK) &harr; dietId (INT FK)
+                </div>
+              </div>
+            </div>
+
+            <div class="hybrid-panel" id="s3-hybrid">
+              <div>
+                <div class="eyebrow" style="margin-bottom: 10px;">Collision-Free Routing</div>
+                <h3 class="hybrid-title">Why Hybrid IDs Matter</h3>
+              </div>
+
+              <div class="id-compare">
+                <div class="id-card" id="s3-id-api">
+                  <span class="id-card-label">Spoonacular API Record</span>
+                  <div class="id-code">id: 716429 (Integer)</div>
+                  <div class="id-desc">Numeric IDs from external complexSearch responses.</div>
+                </div>
+
+                <div class="id-card" id="s3-id-db">
+                  <span class="id-card-label db">PostgreSQL User Record</span>
+                  <div class="id-code">id: "a81bc81b-dead-4e5d-abff..." (UUIDv4)</div>
+                  <div class="id-desc">createInDb: true ensures zero ID collision on GET /recipes/:id.</div>
+                </div>
+              </div>
+
+              <div class="mono" style="font-size: 17px; color: var(--muted);">
+                Sequelize belongsToMany({ through: "recipes_diets" })
+              </div>
+            </div>
+          </div>
+
+          <div class="scene-footer-note">
+            <span>Pre-seeded diets via Diet.findOrCreate() on server startup</span>
+            <span>UUIDv4 vs Integer ID Disambiguation</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCENE 4: REACT / REDUX SPA FLOW ==================== -->
+      <section id="scene4" class="scene">
+        <div class="bg-grid" data-layout-ignore></div>
+        <div
+          class="bg-glow"
+          id="s4-glow"
+          data-layout-ignore
+          style="width: 700px; height: 700px; top: -160px; left: 50%; background: rgba(52, 211, 153, 0.12);"
+        ></div>
+
+        <div class="scene-content">
+          <div class="scene-header">
+            <div>
+              <div class="eyebrow">
+                <span class="eyebrow-bar"></span>
+                CLIENT ARCHITECTURE (client/)
+              </div>
+              <h2 class="scene-title" id="s4-title">React &amp; Redux SPA Flow</h2>
+            </div>
+            <div class="scene-index">04 / 05</div>
+          </div>
+
+          <div class="spa-layout">
+            <div class="spa-panel" id="s4-routes">
+              <div class="panel-heading">
+                <span>Client Routes</span>
+                <span class="panel-sub">react-router-dom v5</span>
+              </div>
+
+              <div class="route-list">
+                <div class="route-row">
+                  <div class="route-path">/</div>
+                  <div>
+                    <div class="route-comp">LandingPage</div>
+                    <div class="route-detail">Welcome screen with entry CTA to /home</div>
+                  </div>
+                </div>
+                <div class="route-row">
+                  <div class="route-path">/home</div>
+                  <div>
+                    <div class="route-comp">Home + Paginate (9/page)</div>
+                    <div class="route-detail">SearchBar, diet filter, name &amp; healthScore sort</div>
+                  </div>
+                </div>
+                <div class="route-row">
+                  <div class="route-path">/recipe/:id</div>
+                  <div>
+                    <div class="route-comp">Detail</div>
+                    <div class="route-detail">Image, summary, healthScore, diets, steps</div>
+                  </div>
+                </div>
+                <div class="route-row">
+                  <div class="route-path">/recipe</div>
+                  <div>
+                    <div class="route-comp">RecipeCreate</div>
+                    <div class="route-detail">JS-validated controlled form &rarr; POST /recipes</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="spa-panel" id="s4-redux">
+              <div class="panel-heading">
+                <span>Redux Store &amp; Actions</span>
+                <span class="panel-sub">client/src/redux/</span>
+              </div>
+
+              <div class="redux-grid">
+                <div class="redux-slice">
+                  <span class="slice-key">allRecipes[]</span>
+                  <span class="slice-desc">Master dataset fetched from GET /recipes</span>
+                </div>
+                <div class="redux-slice">
+                  <span class="slice-key">recipes[]</span>
+                  <span class="slice-desc">Active filtered &amp; sorted list for Home</span>
+                </div>
+                <div class="redux-slice">
+                  <span class="slice-key">diets[]</span>
+                  <span class="slice-desc">Available diet types from GET /types</span>
+                </div>
+                <div class="redux-slice">
+                  <span class="slice-key">detail[]</span>
+                  <span class="slice-desc">Selected recipe from GET /recipes/:id</span>
+                </div>
+              </div>
+
+              <div class="actions-bar">
+                <div class="actions-title">Async Thunks &amp; Sync Reducers</div>
+                <div class="actions-copy">
+                  Thunks: getRecipes, getRecipesTitle, getDiets, postRecipe, recipeDetail<br />
+                  Sync: filterRecipesByType, orderByName, orderByHScore, cleanDetail
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="scene-footer-note">
+            <span>Pure CSS Modules (*.module.css) with persistent Footer across all routes</span>
+            <span>Client-Side Filtering, Sorting &amp; Pagination</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCENE 5: TECH STACK ==================== -->
+      <section id="scene5" class="scene">
+        <div class="bg-grid" data-layout-ignore></div>
+        <div
+          class="bg-glow"
+          id="s5-glow"
+          data-layout-ignore
+          style="width: 760px; height: 760px; bottom: -220px; right: 120px; background: rgba(252, 163, 17, 0.14);"
+        ></div>
+
+        <div class="scene-content">
+          <div class="scene-header">
+            <div>
+              <div class="eyebrow">
+                <span class="eyebrow-bar"></span>
+                TECHNOLOGY STACK
+              </div>
+              <h2 class="scene-title" id="s5-title">PI-Food Stack Summary</h2>
+            </div>
+            <div class="scene-index">05 / 05</div>
+          </div>
+
+          <div class="stack-grid">
+            <div class="stack-card" id="s5-c1">
+              <div class="stack-domain">Frontend SPA</div>
+              <div class="stack-items">
+                <div class="stack-item">
+                  <span class="stack-name">React</span>
+                  <span class="stack-ver">v17.0.1</span>
+                </div>
+                <div class="stack-item">
+                  <span class="stack-name">Redux + Thunk</span>
+                  <span class="stack-ver">v4.0.5</span>
+                </div>
+                <div class="stack-item">
+                  <span class="stack-name">React Router</span>
+                  <span class="stack-ver">v5.2.0</span>
+                </div>
+                <div class="stack-item">
+                  <span class="stack-name">CSS Modules</span>
+                  <span class="stack-ver">Native</span>
+                </div>
+              </div>
+              <div class="stack-foot">Controlled forms, client-side sorting, and 9-per-page pagination.</div>
+            </div>
+
+            <div class="stack-card" id="s5-c2">
+              <div class="stack-domain">Backend API</div>
+              <div class="stack-items">
+                <div class="stack-item">
+                  <span class="stack-name">Node.js</span>
+                  <span class="stack-ver">Runtime</span>
+                </div>
+                <div class="stack-item">
+                  <span class="stack-name">Express</span>
+                  <span class="stack-ver">v4.x</span>
+                </div>
+                <div class="stack-item">
+                  <span class="stack-name">Axios</span>
+                  <span class="stack-ver">HTTPS</span>
+                </div>
+                <div class="stack-item">
+                  <span class="stack-name">REST Endpoints</span>
+                  <span class="stack-ver">4 Routes</span>
+                </div>
+              </div>
+              <div class="stack-foot">Merges external API &amp; local DB records into a unified JSON contract.</div>
+            </div>
+
+            <div class="stack-card" id="s5-c3">
+              <div class="stack-domain">Data &amp; External</div>
+              <div class="stack-items">
+                <div class="stack-item">
+                  <span class="stack-name">PostgreSQL</span>
+                  <span class="stack-ver">DB: food</span>
+                </div>
+                <div class="stack-item">
+                  <span class="stack-name">Sequelize ORM</span>
+                  <span class="stack-ver">M:N Models</span>
+                </div>
+                <div class="stack-item">
+                  <span class="stack-name">Spoonacular API</span>
+                  <span class="stack-ver">100 Recipes</span>
+                </div>
+                <div class="stack-item">
+                  <span class="stack-name">Hybrid IDs</span>
+                  <span class="stack-ver">UUID + Int</span>
+                </div>
+              </div>
+              <div class="stack-foot">Auto-seeded diet taxonomy with collision-free recipe identity.</div>
+            </div>
+          </div>
+
+          <div class="scene-footer-note">
+            <span>PI-Food // Full-Stack Culinary Discovery &amp; Creation</span>
+            <span>React &bull; Redux &bull; Express &bull; PostgreSQL</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Finite ambient glow breathing across 14s (no repeat: -1)
+      tl.to("#s1-glow", { scale: 1.12, opacity: 0.9, duration: 2.5, ease: "sine.inOut" }, 0);
+      tl.to("#s1-ghost", { x: -30, duration: 2.6, ease: "sine.out" }, 0);
+
+      // ==================== SCENE 1 (0.0s - 2.6s) ====================
+      tl.from("#s1-eyebrow", { x: -24, opacity: 0, duration: 0.4, ease: "power2.out" }, 0.15);
+      tl.from("#s1-title", { y: 48, opacity: 0, duration: 0.6, ease: "power3.out" }, 0.25);
+      tl.from("#s1-subtitle", { y: 28, opacity: 0, duration: 0.5, ease: "expo.out" }, 0.48);
+      tl.from(".hero-pill", { y: 24, opacity: 0, duration: 0.45, stagger: 0.08, ease: "back.out(1.4)" }, 0.7);
+      tl.from("#s1-footer", { opacity: 0, duration: 0.4, ease: "power1.out" }, 1.0);
+
+      // Transition 1 -> 2 (Blur Crossfade at T = 2.6s)
+      tl.to("#scene1", { filter: "blur(10px)", scale: 1.03, opacity: 0, duration: 0.5, ease: "power2.inOut" }, 2.6);
+      tl.fromTo(
+        "#scene2",
+        { filter: "blur(10px)", scale: 0.97, opacity: 0 },
+        { filter: "blur(0px)", scale: 1, opacity: 1, duration: 0.5, ease: "power2.inOut" },
+        2.7
+      );
+
+      // ==================== SCENE 2 (2.7s - 5.6s) ====================
+      tl.from("#s2-title", { y: 32, opacity: 0, duration: 0.5, ease: "power3.out" }, 2.9);
+      tl.from("#s2-l1", { y: 36, opacity: 0, duration: 0.45, ease: "power2.out" }, 3.1);
+      tl.from("#s2-a1", { scale: 0.5, opacity: 0, duration: 0.25, ease: "back.out(1.8)" }, 3.35);
+      tl.from("#s2-l2", { y: 36, opacity: 0, duration: 0.45, ease: "expo.out" }, 3.45);
+      tl.from("#s2-a2", { scale: 0.5, opacity: 0, duration: 0.25, ease: "back.out(1.8)" }, 3.7);
+      tl.from("#s2-l3", { y: 36, opacity: 0, duration: 0.45, ease: "power3.out" }, 3.8);
+      tl.from("#s2-a3", { scale: 0.5, opacity: 0, duration: 0.25, ease: "back.out(1.8)" }, 4.05);
+      tl.from("#s2-l4", { y: 36, opacity: 0, duration: 0.45, ease: "circ.out" }, 4.15);
+
+      // Transition 2 -> 3 (Push Slide at T = 5.6s)
+      tl.to("#scene2", { x: -1920, duration: 0.5, ease: "power3.inOut" }, 5.6);
+      tl.fromTo("#scene3", { x: 1920, opacity: 1 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.inOut" }, 5.6);
+
+      // ==================== SCENE 3 (5.6s - 8.6s) ====================
+      tl.from("#s3-title", { x: -36, opacity: 0, duration: 0.5, ease: "power3.out" }, 5.95);
+      tl.from("#s3-erd", { y: 34, opacity: 0, duration: 0.55, ease: "expo.out" }, 6.15);
+      tl.from("#s3-hybrid", { x: 40, opacity: 0, duration: 0.55, ease: "power2.out" }, 6.3);
+      tl.from("#s3-id-api", { y: 20, opacity: 0, duration: 0.4, ease: "back.out(1.4)" }, 6.6);
+      tl.from("#s3-id-db", { y: 20, opacity: 0, duration: 0.4, ease: "back.out(1.4)" }, 6.85);
+
+      // Transition 3 -> 4 (Focus Pull at T = 8.6s)
+      tl.to("#scene3", { filter: "blur(14px)", duration: 0.45, ease: "power1.in" }, 8.6);
+      tl.to("#scene3", { opacity: 0, duration: 0.3, ease: "power2.in" }, 8.8);
+      tl.fromTo("#scene4", { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power2.out" }, 8.8);
+
+      // ==================== SCENE 4 (8.8s - 11.4s) ====================
+      tl.from("#s4-title", { y: 32, opacity: 0, duration: 0.48, ease: "power3.out" }, 9.0);
+      tl.from("#s4-routes", { x: -36, opacity: 0, duration: 0.5, ease: "expo.out" }, 9.18);
+      tl.from(".route-row", { x: -20, opacity: 0, duration: 0.35, stagger: 0.08, ease: "power2.out" }, 9.35);
+      tl.from("#s4-redux", { x: 36, opacity: 0, duration: 0.5, ease: "expo.out" }, 9.25);
+      tl.from(".redux-slice", { scale: 0.92, opacity: 0, duration: 0.35, stagger: 0.07, ease: "back.out(1.4)" }, 9.55);
+
+      // Transition 4 -> 5 (Vertical Push at T = 11.4s)
+      tl.to("#scene4", { y: -1080, duration: 0.5, ease: "power3.inOut" }, 11.4);
+      tl.fromTo("#scene5", { y: 1080, opacity: 1 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.inOut" }, 11.4);
+
+      // ==================== SCENE 5 (11.4s - 14.0s) ====================
+      tl.from("#s5-title", { y: 30, opacity: 0, duration: 0.48, ease: "power3.out" }, 11.75);
+      tl.from("#s5-c1", { y: 40, opacity: 0, duration: 0.5, ease: "expo.out" }, 11.95);
+      tl.from("#s5-c2", { y: 40, opacity: 0, duration: 0.5, ease: "back.out(1.3)" }, 12.1);
+      tl.from("#s5-c3", { y: 40, opacity: 0, duration: 0.5, ease: "power2.out" }, 12.25);
+
+      // Final scene gentle fade at 13.55s - 14.0s
+      tl.to("#scene5", { opacity: 0, duration: 0.45, ease: "power2.inOut" }, 13.55);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

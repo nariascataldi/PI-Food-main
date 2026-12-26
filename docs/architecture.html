@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PI-Food — Interactive System Architecture</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121933;
+      --surface-2: #182244;
+      --border: #283566;
+      --text: #e6ecff;
+      --muted: #98a6d4;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --code-bg: #090e1c;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef2ff;
+      --border: #d5ddf0;
+      --text: #141b34;
+      --muted: #526085;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --green: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --code-bg: #0f172a;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .brand h1 {
+      margin: 0 0 6px;
+      font-size: 1.85rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(120deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    .theme-btn {
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      cursor: pointer;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.18));
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2, .card h3 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-value { font-size: 1.35rem; font-weight: 700; margin-top: 4px; color: var(--accent); }
+    .stat-sub { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
+
+    .diagram-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+
+    .layer-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .layer-item {
+      cursor: pointer;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .layer-item:hover, .layer-item.selected {
+      border-color: var(--accent);
+      transform: translateX(4px);
+    }
+
+    .layer-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+    }
+
+    .endpoint-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .endpoint-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .endpoint-head {
+      cursor: pointer;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .endpoint-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+    }
+
+    .method {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+    .method.GET { background: rgba(52, 211, 153, 0.16); color: var(--green); }
+    .method.POST { background: rgba(251, 191, 36, 0.18); color: var(--amber); }
+
+    .endpoint-body {
+      display: none;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .endpoint-card.open .endpoint-body { display: block; }
+
+    pre {
+      margin: 10px 0 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--code-bg);
+      color: #e2e8f0;
+      font-size: 0.83rem;
+      overflow-x: auto;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pill {
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--surface);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+
+    footer {
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>PI-Food — System Architecture</h1>
+        <p>Full-Stack Recipe Discovery &amp; Creation Platform (React 17 · Redux · Express 4 · Sequelize · PostgreSQL)</p>
+      </div>
+      <div class="header-actions">
+        <span class="badge">Hybrid UUIDv4 + Int IDs</span>
+        <span class="badge">Spoonacular TTL Cache</span>
+        <button class="theme-btn" id="themeToggle" type="button">Toggle Light/Dark</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Architecture Sections">
+      <button class="tab-btn active" data-tab="overview" role="tab" aria-selected="true">System Overview</button>
+      <button class="tab-btn" data-tab="backend" role="tab" aria-selected="false">Backend Layers</button>
+      <button class="tab-btn" data-tab="erd" role="tab" aria-selected="false">Database ERD</button>
+      <button class="tab-btn" data-tab="api" role="tab" aria-selected="false">API Contracts</button>
+      <button class="tab-btn" data-tab="redux" role="tab" aria-selected="false">Frontend Redux Flow</button>
+    </nav>
+
+    <!-- TAB 1: SYSTEM OVERVIEW -->
+    <section class="panel active" id="tab-overview">
+      <div class="grid-4">
+        <div class="card">
+          <div class="stat-label">Frontend</div>
+          <div class="stat-value">React 17 + Redux</div>
+          <div class="stat-sub">CSS Modules, 9 recipes/page pagination</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Backend API</div>
+          <div class="stat-value">Express 4 (Node.js)</div>
+          <div class="stat-sub">Routes → Controllers → Services → Models</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Persistence</div>
+          <div class="stat-value">PostgreSQL + Sequelize</div>
+          <div class="stat-sub">M:N Recipe ↔ Diet via recipes_diets</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">External Source</div>
+          <div class="stat-value">Spoonacular API</div>
+          <div class="stat-sub">100 recipes cached in memory (TTL)</div>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <h3>High-Level System Topology</h3>
+        <svg viewBox="0 0 920 250" width="920" height="250" role="img" aria-label="System Topology Diagram">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+            </marker>
+          </defs>
+          <!-- Browser / Client -->
+          <rect x="20" y="75" width="200" height="100" rx="12" fill="#182244" stroke="#38bdf8" stroke-width="2" />
+          <text x="120" y="112" text-anchor="middle" fill="#e6ecff" font-size="15" font-weight="700">React 17 + Redux SPA</text>
+          <text x="120" y="135" text-anchor="middle" fill="#98a6d4" font-size="12">client/ (:3000)</text>
+          <text x="120" y="155" text-anchor="middle" fill="#34d399" font-size="11">Filter · Sort · Paginate (9)</text>
+
+          <!-- Express API -->
+          <rect x="340" y="75" width="220" height="100" rx="12" fill="#182244" stroke="#818cf8" stroke-width="2" />
+          <text x="450" y="112" text-anchor="middle" fill="#e6ecff" font-size="15" font-weight="700">Express 4 REST API</text>
+          <text x="450" y="135" text-anchor="middle" fill="#98a6d4" font-size="12">api/ (:3001)</text>
+          <text x="450" y="155" text-anchor="middle" fill="#fbbf24" font-size="11">Routes → Ctrl → Services</text>
+
+          <!-- PostgreSQL -->
+          <rect x="690" y="25" width="205" height="82" rx="12" fill="#182244" stroke="#34d399" stroke-width="2" />
+          <text x="792" y="58" text-anchor="middle" fill="#e6ecff" font-size="14" font-weight="700">PostgreSQL (food)</text>
+          <text x="792" y="78" text-anchor="middle" fill="#98a6d4" font-size="12">Sequelize ORM · UUIDv4</text>
+
+          <!-- Spoonacular -->
+          <rect x="690" y="143" width="205" height="82" rx="12" fill="#182244" stroke="#fbbf24" stroke-width="2" />
+          <text x="792" y="176" text-anchor="middle" fill="#e6ecff" font-size="14" font-weight="700">Spoonacular API</text>
+          <text x="792" y="196" text-anchor="middle" fill="#98a6d4" font-size="12">In-Memory TTL Cache (100)</text>
+
+          <!-- Arrows -->
+          <line x1="220" y1="125" x2="335" y2="125" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrow)" />
+          <text x="278" y="114" text-anchor="middle" fill="#98a6d4" font-size="11">Axios JSON</text>
+
+          <line x1="560" y1="102" x2="685" y2="68" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrow)" />
+          <text x="622" y="74" text-anchor="middle" fill="#98a6d4" font-size="11">SQL / ORM</text>
+
+          <line x1="560" y1="148" x2="685" y2="182" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrow)" />
+          <text x="622" y="180" text-anchor="middle" fill="#98a6d4" font-size="11">HTTPS + Cache</text>
+        </svg>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Hybrid ID Strategy (No Collisions)</h3>
+          <p>Recipes from Spoonacular use numeric integer IDs (e.g. <code>716429</code>), whereas user-created recipes in PostgreSQL use <code>DataTypes.UUID</code> (<code>UUIDV4</code>). This prevents a local recipe with ID <code>1</code> from colliding with Spoonacular recipe ID <code>1</code> when fetching <code>GET /recipes/:id</code>.</p>
+          <div class="pill-row">
+            <span class="pill">Integer → Spoonacular Cache / Info</span>
+            <span class="pill">UUIDv4 → PostgreSQL Recipe.findByPk()</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Key Architectural Decisions</h3>
+          <ul>
+            <li><strong>ADR-001:</strong> Hybrid UUIDv4 + Integer IDs across DB and external API.</li>
+            <li><strong>ADR-002:</strong> Four-layer backend separating HTTP from business logic.</li>
+            <li><strong>ADR-003:</strong> In-memory TTL cache to protect Spoonacular daily quotas.</li>
+            <li><strong>ADR-004:</strong> Pure immutable Redux reducers for client-side sort &amp; filter.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BACKEND LAYERS -->
+    <section class="panel" id="tab-backend">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Click a Layer to Inspect</h3>
+          <div class="layer-stack" id="layerStack">
+            <div class="layer-item selected" data-layer="routes">
+              <div>
+                <strong>1. Routes</strong>
+                <div style="font-size:0.84rem;color:var(--muted)">api/src/routes/index.js</div>
+              </div>
+              <span class="layer-tag">HTTP Mapping</span>
+            </div>
+            <div class="layer-item" data-layer="controllers">
+              <div>
+                <strong>2. Controllers</strong>
+                <div style="font-size:0.84rem;color:var(--muted)">api/src/controllers/</div>
+              </div>
+              <span class="layer-tag">Validation &amp; Status</span>
+            </div>
+            <div class="layer-item" data-layer="services">
+              <div>
+                <strong>3. Services</strong>
+                <div style="font-size:0.84rem;color:var(--muted)">spoonacular · recipes · diets</div>
+              </div>
+              <span class="layer-tag">Business &amp; Cache</span>
+            </div>
+            <div class="layer-item" data-layer="models">
+              <div>
+                <strong>4. Models</strong>
+                <div style="font-size:0.84rem;color:var(--muted)">api/src/models/ &amp; db.js</div>
+              </div>
+              <span class="layer-tag">Sequelize ORM</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="layerDetail">
+          <h3 id="layerTitle">1. Routes Layer</h3>
+          <p id="layerDesc">Maps Express endpoints (<code>GET /recipes</code>, <code>GET /recipes/:id</code>, <code>POST /recipes</code>, <code>GET /diets</code>, <code>GET /types</code>) to controller functions without embedding business or database logic.</p>
+          <pre id="layerCode"><code>router.get('/recipes', recipesController.getRecipes);
+router.get('/recipes/:id', recipesController.getRecipeById);
+router.post('/recipes', recipesController.createRecipe);
+router.get('/diets', dietsController.getDiets);
+router.get('/types', dietsController.getDiets);</code></pre>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <h3>Spoonacular In-Memory TTL Cache Flow</h3>
+        <svg viewBox="0 0 920 175" width="920" height="175" role="img" aria-label="Spoonacular TTL Cache Flow">
+          <rect x="20" y="45" width="190" height="80" rx="10" fill="#182244" stroke="#38bdf8" stroke-width="2" />
+          <text x="115" y="80" text-anchor="middle" fill="#e6ecff" font-size="13" font-weight="700">recipes.service.js</text>
+          <text x="115" y="100" text-anchor="middle" fill="#98a6d4" font-size="11">Requests 100 recipes</text>
+
+          <rect x="275" y="45" width="220" height="80" rx="10" fill="#182244" stroke="#34d399" stroke-width="2" />
+          <text x="385" y="78" text-anchor="middle" fill="#e6ecff" font-size="13" font-weight="700">In-Memory TTL Cache</text>
+          <text x="385" y="98" text-anchor="middle" fill="#34d399" font-size="11">Hit (age &lt; TTL) → Instant</text>
+
+          <rect x="575" y="45" width="320" height="80" rx="10" fill="#182244" stroke="#fbbf24" stroke-width="2" />
+          <text x="735" y="76" text-anchor="middle" fill="#e6ecff" font-size="13" font-weight="700">Spoonacular complexSearch</text>
+          <text x="735" y="96" text-anchor="middle" fill="#98a6d4" font-size="11">addRecipeInformation=true · number=100</text>
+          <text x="735" y="113" text-anchor="middle" fill="#fbbf24" font-size="11">Extracts diets[] + boolean flags + dishTypes</text>
+
+          <line x1="210" y1="85" x2="270" y2="85" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+          <line x1="495" y1="85" x2="570" y2="85" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+          <text x="532" y="75" text-anchor="middle" fill="#98a6d4" font-size="10">Miss</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- TAB 3: DATABASE ERD -->
+    <section class="panel" id="tab-erd">
+      <div class="diagram-wrap">
+        <h3>PostgreSQL Entity-Relationship Diagram (Sequelize 6)</h3>
+        <svg viewBox="0 0 920 300" width="920" height="300" role="img" aria-label="Database ERD">
+          <!-- RECIPE TABLE -->
+          <rect x="30" y="25" width="300" height="250" rx="10" fill="#182244" stroke="#38bdf8" stroke-width="2" />
+          <rect x="30" y="25" width="300" height="36" rx="10" fill="#233261" />
+          <text x="180" y="49" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="700">RECIPE (recipes)</text>
+          <text x="46" y="84" fill="#fbbf24" font-size="12" font-family="monospace">PK id           UUID (UUIDV4)</text>
+          <text x="46" y="108" fill="#e6ecff" font-size="12" font-family="monospace">   title        STRING NOT NULL</text>
+          <text x="46" y="132" fill="#e6ecff" font-size="12" font-family="monospace">   summary      TEXT NOT NULL</text>
+          <text x="46" y="156" fill="#98a6d4" font-size="12" font-family="monospace">   creditsText  STRING</text>
+          <text x="46" y="180" fill="#98a6d4" font-size="12" font-family="monospace">   healthScore  INTEGER (0..100)</text>
+          <text x="46" y="204" fill="#98a6d4" font-size="12" font-family="monospace">   analyzedInstructions ARRAY(JSON)</text>
+          <text x="46" y="228" fill="#98a6d4" font-size="12" font-family="monospace">   image        STRING (default URL)</text>
+          <text x="46" y="252" fill="#34d399" font-size="12" font-family="monospace">   createInDb   BOOLEAN (true)</text>
+
+          <!-- JOIN TABLE -->
+          <rect x="390" y="95" width="180" height="110" rx="10" fill="#182244" stroke="#818cf8" stroke-width="2" />
+          <rect x="390" y="95" width="180" height="34" rx="10" fill="#233261" />
+          <text x="480" y="117" text-anchor="middle" fill="#818cf8" font-size="13" font-weight="700">recipes_diets</text>
+          <text x="406" y="154" fill="#fbbf24" font-size="12" font-family="monospace">FK recipeId UUID</text>
+          <text x="406" y="180" fill="#fbbf24" font-size="12" font-family="monospace">FK dietId   INT</text>
+
+          <!-- DIET TABLE -->
+          <rect x="630" y="80" width="260" height="135" rx="10" fill="#182244" stroke="#34d399" stroke-width="2" />
+          <rect x="630" y="80" width="260" height="36" rx="10" fill="#233261" />
+          <text x="760" y="104" text-anchor="middle" fill="#34d399" font-size="14" font-weight="700">DIET (diets)</text>
+          <text x="646" y="142" fill="#fbbf24" font-size="12" font-family="monospace">PK id     INTEGER (auto)</text>
+          <text x="646" y="168" fill="#e6ecff" font-size="12" font-family="monospace">   title  STRING UNIQUE</text>
+          <text x="646" y="192" fill="#98a6d4" font-size="11" font-family="monospace">   Seeded via findOrCreate</text>
+
+          <!-- Relations -->
+          <line x1="330" y1="150" x2="390" y2="150" stroke="#818cf8" stroke-width="2.2" />
+          <text x="360" y="140" text-anchor="middle" fill="#98a6d4" font-size="11">1 : N</text>
+          <line x1="570" y1="150" x2="630" y2="150" stroke="#818cf8" stroke-width="2.2" />
+          <text x="600" y="140" text-anchor="middle" fill="#98a6d4" font-size="11">N : 1</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- TAB 4: API CONTRACTS -->
+    <section class="panel" id="tab-api">
+      <div class="card">
+        <h3>REST API Endpoints (Click to Expand)</h3>
+        <div class="endpoint-list" id="endpointList">
+          <div class="endpoint-card open">
+            <div class="endpoint-head">
+              <div class="endpoint-left"><span class="method GET">GET</span><span>/recipes</span></div>
+              <span class="badge">200 OK</span>
+            </div>
+            <div class="endpoint-body">
+              <p>Returns all recipes (100 cached Spoonacular recipes merged with PostgreSQL recipes).</p>
+              <pre><code>[
+  {
+    "id": 716429,
+    "title": "Pasta with Garlic, Scallions, Cauliflower &amp; Breadcrumbs",
+    "healthScore": 19,
+    "diets": [{ "title": "dairy free" }, { "title": "vegan" }],
+    "dishTypes": ["lunch", "main course", "dinner"]
+  }
+]</code></pre>
+            </div>
+          </div>
+
+          <div class="endpoint-card">
+            <div class="endpoint-head">
+              <div class="endpoint-left"><span class="method GET">GET</span><span>/recipes?name=&lt;query&gt;</span></div>
+              <span class="badge">200 OK · 404 Not Found</span>
+            </div>
+            <div class="endpoint-body">
+              <p>Case-insensitive substring search on recipe <code>title</code>. Also supports legacy <code>?title=</code> query parameter.</p>
+              <pre><code>// 404 Not Found when no recipe matches
+{ "error": "No se encontraron recetas con el nombre \"xyz\"" }</code></pre>
+            </div>
+          </div>
+
+          <div class="endpoint-card">
+            <div class="endpoint-head">
+              <div class="endpoint-left"><span class="method GET">GET</span><span>/recipes/:id</span></div>
+              <span class="badge">200 OK · 404 Not Found</span>
+            </div>
+            <div class="endpoint-body">
+              <p>Fetches full recipe detail by integer Spoonacular ID or PostgreSQL UUIDv4, including summary, healthScore, diets, dishTypes, and step-by-step instructions.</p>
+              <pre><code>// 200 OK (UUIDv4 or Integer)
+[{ "id": "a3f1c2d4-...", "title": "Anchi de Sémola", "healthScore": 95, "diets": [{ "title": "vegan" }] }]</code></pre>
+            </div>
+          </div>
+
+          <div class="endpoint-card">
+            <div class="endpoint-head">
+              <div class="endpoint-left"><span class="method POST">POST</span><span>/recipes</span></div>
+              <span class="badge">201 Created · 400 Bad Request</span>
+            </div>
+            <div class="endpoint-body">
+              <p>Creates a new recipe in PostgreSQL and associates it with <code>Diet</code> records in <code>recipes_diets</code>.</p>
+              <pre><code>// Request Body
+{
+  "title": "Anchi de Sémola",
+  "summary": "Traditional dessert from Salta.",
+  "healthScore": 95,
+  "analyzedInstructions": ["Boil water with cinnamon", "Whisk cornmeal"],
+  "diet": ["vegetarian", "vegan", "gluten free"]
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="endpoint-card">
+            <div class="endpoint-head">
+              <div class="endpoint-left"><span class="method GET">GET</span><span>/diets &amp; /types</span></div>
+              <span class="badge">200 OK</span>
+            </div>
+            <div class="endpoint-body">
+              <p>Returns all diet types stored in PostgreSQL (<code>/diets</code> per <code>README.md</code>, with <code>/types</code> kept for backward compatibility).</p>
+              <pre><code>[
+  { "id": 1, "title": "gluten free" },
+  { "id": 2, "title": "dairy free" },
+  { "id": 3, "title": "vegan" }
+]</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: REDUX FLOW -->
+    <section class="panel" id="tab-redux">
+      <div class="diagram-wrap">
+        <h3>Unidirectional Redux Data Flow</h3>
+        <svg viewBox="0 0 920 190" width="920" height="190" role="img" aria-label="Redux Data Flow">
+          <rect x="20" y="55" width="175" height="80" rx="10" fill="#182244" stroke="#38bdf8" stroke-width="2" />
+          <text x="107" y="90" text-anchor="middle" fill="#e6ecff" font-size="13" font-weight="700">React Components</text>
+          <text x="107" y="110" text-anchor="middle" fill="#98a6d4" font-size="11">Home · Detail · Create</text>
+
+          <rect x="250" y="55" width="185" height="80" rx="10" fill="#182244" stroke="#fbbf24" stroke-width="2" />
+          <text x="342" y="90" text-anchor="middle" fill="#e6ecff" font-size="13" font-weight="700">Actions &amp; Thunks</text>
+          <text x="342" y="110" text-anchor="middle" fill="#98a6d4" font-size="11">Axios ↔ Express API</text>
+
+          <rect x="490" y="55" width="185" height="80" rx="10" fill="#182244" stroke="#818cf8" stroke-width="2" />
+          <text x="582" y="90" text-anchor="middle" fill="#e6ecff" font-size="13" font-weight="700">rootReducer</text>
+          <text x="582" y="110" text-anchor="middle" fill="#34d399" font-size="11">[...arr].sort() immutable</text>
+
+          <rect x="730" y="55" width="170" height="80" rx="10" fill="#182244" stroke="#34d399" stroke-width="2" />
+          <text x="815" y="90" text-anchor="middle" fill="#e6ecff" font-size="13" font-weight="700">Redux Store</text>
+          <text x="815" y="110" text-anchor="middle" fill="#98a6d4" font-size="11">useSelector() → UI</text>
+
+          <line x1="195" y1="95" x2="245" y2="95" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+          <line x1="435" y1="95" x2="485" y2="95" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+          <line x1="675" y1="95" x2="725" y2="95" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+          <path d="M 815 135 Q 460 185 107 135" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)" />
+        </svg>
+      </div>
+
+      <div class="card">
+        <h3>Redux Store Slice Reference</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>State Key</th><th>Source Action</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>allRecipes</code></td><td><code>GET_RECIPES</code></td><td>Immutable master list (100 API + DB recipes) used as the baseline for diet filtering.</td></tr>
+              <tr><td><code>recipes</code></td><td><code>FILTER_BY_TYPES</code>, <code>ORDER_BY_NAME</code>, <code>ORDER_BY_HSCORE</code>, <code>GET_RECIPES_TITLE</code></td><td>Active filtered/sorted list rendered in <code>Home.jsx</code> (9 items per page).</td></tr>
+              <tr><td><code>diets</code></td><td><code>GET_DIETS</code></td><td>Canonical diet types fetched from <code>GET /diets</code> / <code>GET /types</code>.</td></tr>
+              <tr><td><code>detail</code></td><td><code>RECIPE_DETAIL</code>, <code>CLEAN_DETAIL</code></td><td>Active recipe detail shown in <code>Detail</code> and cleared on unmount.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>PI-Food Architecture Explorer · Self-Contained Documentation</span>
+      <span>See <code>docs/ARCHITECTURE.md</code> &amp; <code>docs/API.md</code> for full specs</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeBtn = document.getElementById('themeToggle');
+      themeBtn.addEventListener('click', function () {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+      });
+
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.panel');
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          tabBtns.forEach(function (b) {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          panels.forEach(function (p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+          document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      const layers = {
+        routes: {
+          title: '1. Routes Layer',
+          desc: 'Maps Express endpoints (GET /recipes, GET /recipes/:id, POST /recipes, GET /diets, GET /types) to controller functions without embedding business or database logic.',
+          code: "router.get('/recipes', recipesController.getRecipes);\nrouter.get('/recipes/:id', recipesController.getRecipeById);\nrouter.post('/recipes', recipesController.createRecipe);\nrouter.get('/diets', dietsController.getDiets);\nrouter.get('/types', dietsController.getDiets);"
+        },
+        controllers: {
+          title: '2. Controllers Layer',
+          desc: 'Parses req.query, req.params, and req.body, validates required fields (400 Bad Request), delegates to services, and returns consistent HTTP status codes (200, 201, 404, 500).',
+          code: "if (!title || !summary) {\n  return res.status(400).json({ error: 'title and summary are required' });\n}\nconst created = await recipesService.createRecipe(req.body);\nreturn res.status(201).json(created);"
+        },
+        services: {
+          title: '3. Services Layer',
+          desc: 'Encapsulates Spoonacular API fetching with an in-memory TTL cache, normalizes boolean & array diets + dishTypes, merges API + PostgreSQL recipes, and resolves hybrid UUID/Int lookups.',
+          code: "const apiRecipes = await spoonacularService.getCachedRecipes();\nconst dbRecipes = await recipesService.getDbRecipes();\nreturn [...apiRecipes, ...dbRecipes];"
+        },
+        models: {
+          title: '4. Models Layer (Sequelize)',
+          desc: 'Defines Recipe (UUIDv4 PK, title, summary, healthScore 0..100, analyzedInstructions, image, createInDb) and Diet (unique title) with a many-to-many recipes_diets join table.',
+          code: "Diet.belongsToMany(Recipe, { through: 'recipes_diets' });\nRecipe.belongsToMany(Diet, { through: 'recipes_diets' });"
+        }
+      };
+
+      const layerItems = document.querySelectorAll('.layer-item');
+      layerItems.forEach(function (item) {
+        item.addEventListener('click', function () {
+          layerItems.forEach(function (i) { i.classList.remove('selected'); });
+          item.classList.add('selected');
+          const data = layers[item.dataset.layer];
+          document.getElementById('layerTitle').textContent = data.title;
+          document.getElementById('layerDesc').textContent = data.desc;
+          document.getElementById('layerCode').textContent = data.code;
+        });
+      });
+
+      document.querySelectorAll('.endpoint-head').forEach(function (head) {
+        head.addEventListener('click', function () {
+          head.parentElement.classList.toggle('open');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

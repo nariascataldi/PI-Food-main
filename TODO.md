@@ -1,28 +1,20 @@
 # TODO.md
 
-Actionable backlog for **PI-Food**.
+Roadmap por fases para **PI-Food** basado en [README.md](./README.md) (sin modificar `README.md`).
+> Nota: A medida que se aprueban y completan las fases, los ítems detallados se compactan en el historial de fases completadas.
 
-## Testing & Quality
+---
 
-- [x] Document architecture, conventions, and backlog (`AGENT.md`, `DESIGN.md`, `TODO.md`).
-- [x] Update `api/tests/models/recipe.spec.js` to validate `Recipe` schema (`title`, `summary`, `healthScore` bounds).
-- [x] Update `api/tests/routes/` tests to mock external Spoonacular calls and test `GET /`, `GET /recipes`, `GET /types`, and `POST /recipes`.
-- [x] Add Redux reducer unit tests in `client/src/redux/reducer/index.test.js` (`GET_RECIPES`, `FILTER_BY_TYPES`, `GET_DIETS`, `CLEAN_DETAIL`).
-- [ ] Add unit tests for `SearchBar`, `Paginate`, and `RecipeCreate` validation.
+## Próximas Mejoras Opcionales (Backlog Futuro)
+- [ ] Agregar tests de componentes UI para `SearchBar`, `Paginate` y `RecipeCreate` en `client/src/components/`.
+- [ ] Agregar workflow de GitHub Actions (`.github/workflows/ci.yml`) para ejecutar `api` (`npm run test:ci`) y `client` (`npm test` + `npm run build`) en cada push/PR.
+- [ ] Evaluar caché distribuida con Redis (`ioredis` ya incluido en `api/package.json`) para entornos multi-instancia.
 
-## Bug Fixes & Technical Debt
+---
 
-- [ ] **Reducer immutability**: Replace direct `.sort()` calls on `state.allRecipes` and `state.recipes` in `client/src/redux/reducer/index.js` with shallow copies (`[...arr].sort(...)`).
-- [ ] **Backend route hardening** (`api/src/routes/index.js`):
-  - Wrap `POST /recipes` in `try/catch`, validate required fields (`title`, `summary`), `await recipeCreated.addDiet(dietDb)`, and return `201` / `400` / `500`.
-  - Return `404` status code (not just a `200` text string) when `GET /recipes/:id` finds no recipe.
-  - Add `try/catch` error forwarding (`next(error)`) in `GET /recipes` and `GET /recipes/:id`.
-- [ ] **Spoonacular caching**: Cache `getApiInfo()` results in memory or Redis (`ioredis` is already in `api/package.json`) to avoid hitting daily Spoonacular limits on every request.
-- [ ] **Component rename**: Rename `client/src/components/Datail.jsx` -> `Detail.jsx` and update `client/src/App.js`.
-- [ ] **Startup `dietLoader`**: `await` diet seeding in `api/index.js` and handle Spoonacular failures gracefully when `API_KEY` is missing or rate-limited.
-
-## DevOps & Tooling
-
-- [ ] Add `api/.env.example` and `client/.env.example` templates.
-- [x] Add a non-watch `test:ci` script in `api/package.json` (`mocha ./tests/**/*.spec.js --exit`).
-- [ ] Add GitHub Actions workflow to run `api` and `client` tests on push and pull requests.
+## Fases Completadas (Compactado)
+- **Fase 0 — Baseline inicial**: Creados `AGENT.md`, `DESIGN.md`, `TODO.md`; reparados tests iniciales de modelos/rutas (`api/` 11 passing) y añadidos tests de `rootReducer` (`client/` 6 passing) — commit `c5ba84d`.
+- **Fase 1 — Documentación, Arquitectura HTML y HyperFrames Portfolio**: Creados [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/API.md](./docs/API.md), [docs/architecture.html](./docs/architecture.html), `api/.env.example`, `client/.env.example`, y composición animada + video MP4 en [portfolio-architecture/](./portfolio-architecture/) (`hyperframes lint`, `inspect`, `render`).
+- **Fase 2 — Backend en Capas y Alineación al `README.md` (`api/`)**: Separado `api/src/` en `routes/` → `controllers/` → `services/` (`spoonacular.service.js` con caché TTL, flags booleanas `vegetarian`/`vegan`/`glutenFree` y `dishTypes`; `recipes.service.js`; `diets.service.js` con `FALLBACK_DIETS`); soporte de `GET /recipes?name=` y `GET /diets` (manteniendo `?title=` y `/types`); validación `400`/`201` en `POST /recipes` y `404` en `GET /recipes/:id`; `25 passing` en `npm run test:ci`.
+- **Fase 3 — Frontend Limpio, Redux Inmutable y `README.md` (`client/`)**: Corregida inmutabilidad en `rootReducer` (`[...arr].sort(...)`), `ORDER_BY_HSCORE` sobre `state.recipes`, estado `loading`/`error` en Redux, dietas dinámicas en `Home.jsx`, `Datail.jsx` renombrado a `Detail.jsx` con `dishTypes`, limpieza de `RecipeCreate.jsx`, y `9 passing` + `npm run build` exitoso.
+- **Fase 4 — Verificación Final, Compactación y Git Push**: Verificado `git diff README.md` vacío, tests y build aprobados, `TODO.md` compactado y cambios subidos a `origin/main`.

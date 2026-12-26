@@ -1,0 +1,84 @@
+const { expect } = require('chai');
+const { Recipe, Diet } = require('../../src/db');
+const spoonacularService = require('../../src/services/spoonacular.service');
+const recipesService = require('../../src/services/recipes.service');
+
+describe('recipes.service', () => {
+  let origFetchSpoonacular;
+  let origFetchById;
+  let origRecipeFindAll;
+  let origRecipeCreate;
+  let origDietFindAll;
+
+  beforeEach(() => {
+    origFetchSpoonacular = spoonacularService.fetchSpoonacularRecipes;
+    origFetchById = spoonacularService.fetchSpoonacularRecipeById;
+    origRecipeFindAll = Recipe.findAll;
+    origRecipeCreate = Recipe.create;
+    origDietFindAll = Diet.findAll;
+  });
+
+  afterEach(() => {
+    spoonacularService.fetchSpoonacularRecipes = origFetchSpoonacular;
+    spoonacularService.fetchSpoonacularRecipeById = origFetchById;
+    Recipe.findAll = origRecipeFindAll;
+    Recipe.create = origRecipeCreate;
+    Diet.findAll = origDietFindAll;
+  });
+
+  it('getAllRecipes merges Spoonacular and DB recipes', async () => {
+    spoonacularService.fetchSpoonacularRecipes = async () => [{ id: 1, title: 'API Recipe' }];
+    Recipe.findAll = async () => [{ id: 'uuid-1', title: 'DB Recipe' }];
+
+    const all = await recipesService.getAllRecipes();
+    expect(all).to.have.lengthOf(2);
+    expect(all.map((r) => r.title)).to.deep.equal(['API Recipe', 'DB Recipe']);
+  });
+
+  it('getRecipesByName filters case-insensitively', async () => {
+    spoonacularService.fetchSpoonacularRecipes = async () => [
+      { id: 1, title: 'Empanada Saltena' },
+      { id: 2, title: 'Pizza Margarita' },
+    ];
+    Recipe.findAll = async () => [];
+
+    const found = await recipesService.getRecipesByName('empanada');
+    expect(found).to.have.lengthOf(1);
+    expect(found[0].id).to.equal(1);
+  });
+
+  it('getRecipeById finds by UUID or numeric ID and returns null if missing', async () => {
+    spoonacularService.fetchSpoonacularRecipes = async () => [{ id: 42, title: 'Tacos' }];
+    spoonacularService.fetchSpoonacularRecipeById = async () => null;
+    Recipe.findAll = async () => [{ id: 'abc-uuid', title: 'Locro' }];
+
+    const apiMatch = await recipesService.getRecipeById('42');
+    const dbMatch = await recipesService.getRecipeById('abc-uuid');
+    const missing = await recipesService.getRecipeById('missing-id');
+
+    expect(apiMatch.title).to.equal('Tacos');
+    expect(dbMatch.title).to.equal('Locro');
+    expect(missing).to.equal(null);
+  });
+
+  it('createRecipe creates recipe and attaches matching diets', async () => {
+    const attached = [];
+    Recipe.create = async (data) => ({
+      id: 'new-uuid',
+      ...data,
+      addDiet: async (diets) => {
+        attached.push(...diets);
+      },
+    });
+    Diet.findAll = async ({ where }) => where.title.map((t, idx) => ({ id: idx + 1, title: t }));
+
+    const created = await recipesService.createRecipe({
+      title: 'Humita',
+      summary: 'Plato norteño',
+      diet: 'vegetarian, gluten free',
+    });
+
+    expect(created.title).to.equal('Humita');
+    expect(attached.map((d) => d.title)).to.deep.equal(['vegetarian', 'gluten free']);
+  });
+});

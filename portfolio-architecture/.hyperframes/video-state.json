@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "historyId": "2255b43b-e4ed-4fca-8181-7764d67c01b3",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "7aceedd0bf70429a92b51b3574c17287dd1fad5cf5f820bf4bf2807ba6f44fd8",
+      "content": "/Users/nestorariascataldi/.cache/hyperframes/history/2255b43b-e4ed-4fca-8181-7764d67c01b3/blobs/7a/7aceedd0bf70429a92b51b3574c17287dd1fad5cf5f820bf4bf2807ba6f44fd8"
+    },
+    "CLAUDE.md": {
+      "hash": "90a2f8510f7b1bd050abdcb843fd702e4618d17ee3209b92e0406c9c5330b1bc",
+      "content": "/Users/nestorariascataldi/.cache/hyperframes/history/2255b43b-e4ed-4fca-8181-7764d67c01b3/blobs/90/90a2f8510f7b1bd050abdcb843fd702e4618d17ee3209b92e0406c9c5330b1bc"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "/Users/nestorariascataldi/.cache/hyperframes/history/2255b43b-e4ed-4fca-8181-7764d67c01b3/blobs/53/53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "a139cea2bb4971c89f955b870bc7e4a9625767313469eba5201477711839fa3a",
+      "content": "/Users/nestorariascataldi/.cache/hyperframes/history/2255b43b-e4ed-4fca-8181-7764d67c01b3/blobs/a1/a139cea2bb4971c89f955b870bc7e4a9625767313469eba5201477711839fa3a"
+    },
+    "meta.json": {
+      "hash": "992344ae1e121589a79701a04284970e43300181ac9d4b40f788b5cf3e3860b6",
+      "content": "/Users/nestorariascataldi/.cache/hyperframes/history/2255b43b-e4ed-4fca-8181-7764d67c01b3/blobs/99/992344ae1e121589a79701a04284970e43300181ac9d4b40f788b5cf3e3860b6"
+    },
+    "package.json": {
+      "hash": "f85a94af9aac6c0358f08a7a5581f67eed505ceb98222df3ec352e0f0aa7f112",
+      "content": "/Users/nestorariascataldi/.cache/hyperframes/history/2255b43b-e4ed-4fca-8181-7764d67c01b3/blobs/f8/f85a94af9aac6c0358f08a7a5581f67eed505ceb98222df3ec352e0f0aa7f112"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "417b71cf-4f16-4528-921f-99fe2c729362",
+      "completedAt": 1798296292770,
+      "output": "/Users/nestorariascataldi/.gemini/antigravity/worktrees/adebc998-1d27-4b99-9f10-0924df6c0196/swarm-hyperframes-studio-437558b2/portfolio-architecture/renders/pi-food-architecture.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}
