@@ -1,0 +1,11 @@
+{
+  "name": "pi-food-portfolio-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.75 preview",
+    "lint": "npx --yes hyperframes@0.10.75 lint",
+    "inspect": "npx --yes hyperframes@0.10.75 inspect",
+    "render": "npx --yes hyperframes@0.10.75 render --quality high --fps 30 --output ../renders/pi-food-portfolio-clip.mp4"
+  }
+}

@@ -117,5 +117,8 @@ build/
 # HyperFrames internal state
 .hyperframes/
 
+# Blender intermediate frame sequences
+video/blender/renders/frames/
+
 # macOS
 .DS_Store

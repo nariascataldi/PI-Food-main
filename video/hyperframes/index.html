@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>PI-Food — Portfolio Showcase</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #0d1321;
+        --surface: #151e30;
+        --surface-elevated: #1c2840;
+        --border: #2c3e5e;
+        --ink: #f5f2eb;
+        --muted: #9db2ce;
+        --accent: #fca311;
+        --accent-soft: #ffca6b;
+        --teal: #38bdf8;
+        --emerald: #34d399;
+        --font-display: Georgia, serif;
+        --font-sans: "Montserrat", system-ui, -apple-system, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+        opacity: 0;
+      }
+
+      #scene1 { z-index: 1; opacity: 1; background: transparent; }
+      #scene2 { z-index: 2; }
+      #scene3 { z-index: 3; }
+      #scene4 { z-index: 4; }
+      #scene5 { z-index: 5; }
+
+      .scene-content {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        padding: 72px 96px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        z-index: 2;
+      }
+
+      /* Decorative ambient glow */
+      .glow-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(110px);
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* ==================== SCENE 1: BLENDER 3D INTRO ==================== */
+      #blender-intro {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        object-fit: cover;
+        z-index: 0;
+      }
+
+      .s1-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          rgba(13, 19, 33, 0.90) 0%,
+          rgba(13, 19, 33, 0.55) 48%,
+          rgba(13, 19, 33, 0.18) 100%
+        );
+        z-index: 1;
+      }
+
+      .s1-overlay {
+        justify-content: center;
+        gap: 28px;
+        max-width: 900px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--font-mono);
+        font-size: 18px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .eyebrow-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      .hero-title {
+        font-family: var(--font-display);
+        font-size: 104px;
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      .hero-sub {
+        font-size: 32px;
+        line-height: 1.4;
+        color: var(--muted);
+        max-width: 720px;
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 8px;
+      }
+
+      .pill {
+        padding: 10px 20px;
+        border-radius: 999px;
+        background: rgba(21, 30, 48, 0.85);
+        border: 1px solid var(--border);
+        color: var(--ink);
+        font-family: var(--font-mono);
+        font-size: 17px;
+      }
+
+      .pill--accent {
+        border-color: rgba(252, 163, 17, 0.55);
+        color: var(--accent-soft);
+      }
+
+      /* ==================== SHARED HEADER & BROWSER FRAME ==================== */
+      .scene-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 32px;
+      }
+
+      .scene-kicker {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--teal);
+        margin-bottom: 8px;
+      }
+
+      .scene-h2 {
+        font-family: var(--font-display);
+        font-size: 54px;
+        line-height: 1.1;
+        color: var(--ink);
+      }
+
+      .badge-group {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .feature-badge {
+        padding: 10px 18px;
+        border-radius: 10px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        font-size: 17px;
+        color: var(--muted);
+      }
+
+      .feature-badge strong {
+        color: var(--accent-soft);
+        font-weight: 600;
+      }
+
+      .browser-frame {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .browser-bar {
+        height: 40px;
+        padding: 0 18px;
+        background: var(--surface-elevated);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+      }
+      .dot-r { background: #ef4444; }
+      .dot-y { background: #f59e0b; }
+      .dot-g { background: #10b981; }
+
+      .browser-url {
+        margin-left: 12px;
+        font-family: var(--font-mono);
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .browser-img-wrap {
+        width: 100%;
+        flex: 1;
+        overflow: hidden;
+        background: #0a0f1a;
+      }
+
+      .browser-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top center;
+        display: block;
+      }
+
+      /* ==================== SCENE 2: DISCOVERY GRID ==================== */
+      .s2-stage {
+        display: grid;
+        grid-template-columns: 1fr 1.35fr;
+        gap: 36px;
+        height: 740px;
+        align-items: stretch;
+      }
+
+      /* ==================== SCENE 3: DETAIL & CREATE ==================== */
+      .s3-stage {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 36px;
+        height: 740px;
+        align-items: stretch;
+      }
+
+      /* ==================== SCENE 4: ARCHITECTURE & STACK ==================== */
+      .s4-stage {
+        display: grid;
+        grid-template-columns: 1.35fr 0.85fr;
+        gap: 36px;
+        height: 740px;
+        align-items: stretch;
+      }
+
+      .stack-col {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        justify-content: space-between;
+      }
+
+      .arch-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 26px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .arch-card-label {
+        font-family: var(--font-mono);
+        font-size: 15px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .arch-card-title {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .arch-card-desc {
+        font-size: 18px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+
+      /* ==================== SCENE 5: OUTRO ==================== */
+      .s5-content {
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        gap: 28px;
+      }
+
+      .outro-title {
+        font-family: var(--font-display);
+        font-size: 92px;
+        color: var(--ink);
+      }
+
+      .outro-sub {
+        font-size: 30px;
+        color: var(--muted);
+        max-width: 920px;
+        line-height: 1.4;
+      }
+
+      .outro-metrics {
+        display: flex;
+        gap: 28px;
+        margin-top: 12px;
+      }
+
+      .metric-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px 36px;
+        min-width: 240px;
+      }
+
+      .metric-val {
+        font-family: var(--font-mono);
+        font-size: 38px;
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      .metric-lbl {
+        margin-top: 6px;
+        font-size: 17px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1920" data-height="1080">
+      <!-- Background Royalty-Free Ambient Music -->
+      <audio
+        id="bg-music"
+        src="assets/bg-music.mp3"
+        data-start="0"
+        data-duration="20"
+        data-track-index="1"
+        data-volume="0.65"
+      ></audio>
+
+      <!-- Blender 3D Intro Video (direct child of stage) -->
+      <video
+        id="blender-intro"
+        src="assets/intro_3d.mp4"
+        data-start="0"
+        data-duration="4"
+        data-track-index="2"
+        muted
+      ></video>
+
+      <!-- SCENE 1: BLENDER 3D INTRO OVERLAY (0.0s - 4.0s) -->
+      <section class="scene" id="scene1">
+        <div class="s1-scrim"></div>
+        <div class="scene-content s1-overlay">
+          <div class="eyebrow" id="s1-eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>Portfolio Case Study</span>
+          </div>
+          <h1 class="hero-title" id="s1-title">PI-Food</h1>
+          <p class="hero-sub" id="s1-sub">
+            Full-Stack Culinary Discovery &amp; Recipe Creation Platform
+          </p>
+          <div class="pill-row">
+            <span class="pill pill--accent">React 17 + Redux</span>
+            <span class="pill">Express 4 + Sequelize</span>
+            <span class="pill">PostgreSQL + Redis</span>
+            <span class="pill">Spoonacular API</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 2: LANDING & HOME DISCOVERY (4.0s - 9.0s) -->
+      <section class="scene" id="scene2">
+        <div class="glow-orb" data-layout-ignore style="width: 720px; height: 720px; top: -180px; right: -140px; background: rgba(252, 163, 17, 0.14);"></div>
+        <div class="scene-content">
+          <div class="scene-header" id="s2-header">
+            <div>
+              <div class="scene-kicker">01 // User Experience</div>
+              <h2 class="scene-h2">Landing &amp; Recipe Discovery</h2>
+            </div>
+            <div class="badge-group">
+              <div class="feature-badge"><strong>Search</strong> by Title</div>
+              <div class="feature-badge"><strong>Filter</strong> by Diet</div>
+              <div class="feature-badge"><strong>Sort</strong> A–Z &amp; Health Score</div>
+            </div>
+          </div>
+
+          <div class="s2-stage">
+            <div class="browser-frame" id="s2-frame-left">
+              <div class="browser-bar">
+                <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+                <span class="browser-url">localhost:3000/</span>
+              </div>
+              <div class="browser-img-wrap">
+                <img class="browser-img" src="assets/01-landing.png" alt="PI-Food Landing Page" />
+              </div>
+            </div>
+
+            <div class="browser-frame" id="s2-frame-right">
+              <div class="browser-bar">
+                <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+                <span class="browser-url">localhost:3000/home</span>
+              </div>
+              <div class="browser-img-wrap">
+                <img class="browser-img" id="s2-home-img" src="assets/02-home-recipes.png" alt="PI-Food Home Recipes Grid" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 3: RECIPE DETAIL & CREATION (9.0s - 13.5s) -->
+      <section class="scene" id="scene3">
+        <div class="glow-orb" data-layout-ignore style="width: 720px; height: 720px; bottom: -200px; left: -120px; background: rgba(56, 189, 248, 0.14);"></div>
+        <div class="scene-content">
+          <div class="scene-header" id="s3-header">
+            <div>
+              <div class="scene-kicker">02 // Interactive Workflows</div>
+              <h2 class="scene-h2">Nutrition Detail &amp; Recipe Creation</h2>
+            </div>
+            <div class="badge-group">
+              <div class="feature-badge"><strong>0–100</strong> Health Score</div>
+              <div class="feature-badge"><strong>Validated</strong> Controlled Form</div>
+              <div class="feature-badge"><strong>M:N</strong> Diet Tags</div>
+            </div>
+          </div>
+
+          <div class="s3-stage">
+            <div class="browser-frame" id="s3-frame-left">
+              <div class="browser-bar">
+                <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+                <span class="browser-url">localhost:3000/recipe/716426</span>
+              </div>
+              <div class="browser-img-wrap">
+                <img class="browser-img" src="assets/03-recipe-detail.png" alt="PI-Food Recipe Detail" />
+              </div>
+            </div>
+
+            <div class="browser-frame" id="s3-frame-right">
+              <div class="browser-bar">
+                <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+                <span class="browser-url">localhost:3000/recipe</span>
+              </div>
+              <div class="browser-img-wrap">
+                <img class="browser-img" src="assets/04-recipe-create.png" alt="PI-Food Create Recipe Form" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 4: ARCHITECTURE & ENGINEERING (13.5s - 17.5s) -->
+      <section class="scene" id="scene4">
+        <div class="glow-orb" data-layout-ignore style="width: 680px; height: 680px; top: -120px; left: 50%; background: rgba(52, 211, 153, 0.12);"></div>
+        <div class="scene-content">
+          <div class="scene-header" id="s4-header">
+            <div>
+              <div class="scene-kicker">03 // System Engineering</div>
+              <h2 class="scene-h2">Layered Backend &amp; Caching Architecture</h2>
+            </div>
+            <div class="badge-group">
+              <div class="feature-badge"><strong>CI/CD</strong> GitHub Actions</div>
+              <div class="feature-badge"><strong>50+</strong> Automated Tests</div>
+            </div>
+          </div>
+
+          <div class="s4-stage">
+            <div class="browser-frame" id="s4-frame-arch">
+              <div class="browser-bar">
+                <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+                <span class="browser-url">docs/architecture.html</span>
+              </div>
+              <div class="browser-img-wrap">
+                <img class="browser-img" src="assets/05-architecture.png" alt="PI-Food System Architecture" />
+              </div>
+            </div>
+
+            <div class="stack-col">
+              <div class="arch-card" id="s4-c1">
+                <span class="arch-card-label">Backend Layers</span>
+                <div class="arch-card-title">Routes → Controllers → Services</div>
+                <div class="arch-card-desc">Clean separation of HTTP contracts, validation, and Spoonacular + PostgreSQL orchestration.</div>
+              </div>
+              <div class="arch-card" id="s4-c2">
+                <span class="arch-card-label">Distributed Cache</span>
+                <div class="arch-card-title">Redis + Memory TTL Fallback</div>
+                <div class="arch-card-desc">Protects external API quotas and delivers sub-millisecond cached recipe responses.</div>
+              </div>
+              <div class="arch-card" id="s4-c3">
+                <span class="arch-card-label">Frontend State</span>
+                <div class="arch-card-title">Immutable Redux + CSS Modules</div>
+                <div class="arch-card-desc">Zero-dependency styling, deterministic sorting, and tested UI components.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 5: OUTRO (17.5s - 20.0s) -->
+      <section class="scene" id="scene5">
+        <div class="glow-orb" data-layout-ignore style="width: 820px; height: 820px; top: 120px; left: 550px; background: rgba(252, 163, 17, 0.14);"></div>
+        <div class="scene-content s5-content">
+          <div class="eyebrow" id="s5-eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>Full-Stack Web Application</span>
+          </div>
+          <h2 class="outro-title" id="s5-title">PI-Food</h2>
+          <p class="outro-sub" id="s5-sub">
+            Built with React, Redux, Express, Sequelize, PostgreSQL &amp; Redis
+          </p>
+          <div class="outro-metrics">
+            <div class="metric-box" id="s5-m1">
+              <div class="metric-val">100+</div>
+              <div class="metric-lbl">Curated &amp; Custom Recipes</div>
+            </div>
+            <div class="metric-box" id="s5-m2">
+              <div class="metric-val">9 Diets</div>
+              <div class="metric-lbl">Dynamic Taxonomy &amp; Filters</div>
+            </div>
+            <div class="metric-box" id="s5-m3">
+              <div class="metric-val">50+ Tests</div>
+              <div class="metric-lbl">API &amp; React CI Verified</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Scene 1: Blender 3D Intro (0.0s - 4.0s)
+      tl.from("#s1-eyebrow", { x: -30, opacity: 0, duration: 0.45, ease: "power2.out" }, 0.25);
+      tl.from("#s1-title", { y: 40, opacity: 0, duration: 0.55, ease: "power3.out" }, 0.4);
+      tl.from("#s1-sub", { y: 24, opacity: 0, duration: 0.5, ease: "power2.out" }, 0.6);
+      tl.from(".pill", { y: 18, opacity: 0, duration: 0.4, stagger: 0.08, ease: "back.out(1.4)" }, 0.85);
+
+      // Transition 1 -> 2 (3.7s - 4.2s)
+      tl.to("#scene1", { opacity: 0, scale: 1.03, duration: 0.5, ease: "power2.inOut" }, 3.7);
+      tl.fromTo("#scene2", { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out" }, 3.8);
+
+      // Scene 2: Landing & Home Discovery (4.0s - 9.0s)
+      tl.from("#s2-header", { y: -24, opacity: 0, duration: 0.45, ease: "power3.out" }, 4.05);
+      tl.from("#s2-frame-left", { x: -48, opacity: 0, duration: 0.55, ease: "expo.out" }, 4.25);
+      tl.from("#s2-frame-right", { x: 48, opacity: 0, duration: 0.55, ease: "expo.out" }, 4.4);
+      tl.to("#s2-home-img", { scale: 1.06, duration: 4.0, ease: "sine.inOut" }, 4.8);
+
+      // Transition 2 -> 3 (8.7s - 9.2s)
+      tl.to("#scene2", { x: -1920, opacity: 0, duration: 0.5, ease: "power3.inOut" }, 8.7);
+      tl.fromTo("#scene3", { x: 1920, opacity: 1 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.inOut" }, 8.7);
+
+      // Scene 3: Detail & Creation (9.0s - 13.5s)
+      tl.from("#s3-header", { y: -24, opacity: 0, duration: 0.45, ease: "power3.out" }, 9.05);
+      tl.from("#s3-frame-left", { y: 40, opacity: 0, duration: 0.55, ease: "expo.out" }, 9.25);
+      tl.from("#s3-frame-right", { y: 40, opacity: 0, duration: 0.55, ease: "expo.out" }, 9.45);
+
+      // Transition 3 -> 4 (13.2s - 13.7s)
+      tl.to("#scene3", { opacity: 0, filter: "blur(10px)", duration: 0.45, ease: "power2.in" }, 13.2);
+      tl.fromTo("#scene4", { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out" }, 13.35);
+
+      // Scene 4: Architecture & Stack (13.5s - 17.5s)
+      tl.from("#s4-header", { y: -24, opacity: 0, duration: 0.45, ease: "power3.out" }, 13.6);
+      tl.from("#s4-frame-arch", { x: -40, opacity: 0, duration: 0.55, ease: "expo.out" }, 13.8);
+      tl.from(".arch-card", { x: 40, opacity: 0, duration: 0.45, stagger: 0.12, ease: "power2.out" }, 14.0);
+
+      // Transition 4 -> 5 (17.2s - 17.7s)
+      tl.to("#scene4", { opacity: 0, y: -60, duration: 0.45, ease: "power2.in" }, 17.2);
+      tl.fromTo("#scene5", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 17.35);
+
+      // Scene 5: Outro (17.5s - 20.0s)
+      tl.from("#s5-eyebrow", { y: 20, opacity: 0, duration: 0.4, ease: "power2.out" }, 17.55);
+      tl.from("#s5-title", { scale: 0.92, opacity: 0, duration: 0.5, ease: "power3.out" }, 17.7);
+      tl.from("#s5-sub", { y: 20, opacity: 0, duration: 0.45, ease: "power2.out" }, 17.9);
+      tl.from(".metric-box", { y: 28, opacity: 0, duration: 0.45, stagger: 0.1, ease: "back.out(1.4)" }, 18.05);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
