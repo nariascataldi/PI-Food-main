@@ -71,6 +71,8 @@ typings/
 # dotenv environment variables file
 .env
 .env.test
+.env*.local
+!.env.example
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
@@ -105,3 +107,15 @@ dist
 
 # package-lock.json
 package-lock.json
+
+# Production build output (CRA / client)
+build/
+
+# Vercel CLI
+.vercel
+
+# HyperFrames internal state
+.hyperframes/
+
+# macOS
+.DS_Store
