@@ -1,62 +1,270 @@
-.component{
-  height: auto;
+.page {
+  flex: 1;
+  background-color: var(--color-bg);
+  padding: var(--space-8) var(--space-5) var(--space-12);
 }
 
-.title{
-  color: rgb(51, 31, 1);
-  font-family: 'Droid serif', serif; 
-  font-size: 36px; 
-  font-weight: 900; 
-  font-style: italic; 
-  line-height: 44px; 
-  margin: 10px 12px;
-  padding: 10px 12px; 
-  text-align: center;
+.container {
+  max-width: 1040px;
+  margin: 0 auto;
 }
 
-.imgContainer{
-  float: left;
-  margin: 12px;
-  padding: 20px;
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  transition: color var(--transition-fast), border-color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
-.img{
-  border-radius: 10px;
+.backLink:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
 }
 
-.detailContainer{
-  margin: 12px;
-  padding: 20px;
-  border: 3px solid thistle;
-  border-radius: 10px;
-}
-.h3{
-  color: rgb(112, 93, 64);
-  font-family: 'Droid serif', serif; 
-  font-size: 24px; 
-  font-weight: 200; 
-  font-style: italic; 
-  line-height: 44px; 
-  margin: 10px 12px;
-  padding: 10px 12px; 
+.article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
 }
 
-.p{
-  display: contents;
-  color: #7a7c7f; 
-  font-size: 29px; 
-  font-family: "Libre Baskerville", serif; 
-  line-height: 45px; 
-  text-align: center; 
-  text-shadow: 0 1px 1px #fff; 
-  padding: 20px; 
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+  padding: var(--space-6);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
-.li{
-  display: list-item;
-  text-align: left;
-  font-size: 29px;
-  font-family: "Libre Baskerville", serif;
-  list-style-type: disc;
-  list-style-position: inside;
+
+.imageWrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--color-surface-subtle);
+  box-shadow: var(--shadow-md);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--color-ink);
+  letter-spacing: -0.02em;
+}
+
+.credits {
+  margin: calc(var(--space-2) * -1) 0 0;
+  font-size: 0.95rem;
+  color: var(--color-ink-subtle);
+}
+
+.scoreCard {
+  padding: var(--space-4);
+  background-color: var(--color-sage-soft);
+  border: 1px solid rgba(47, 111, 78, 0.2);
+  border-radius: var(--radius-md);
+}
+
+.scoreHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.scoreLabel {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-sage);
+}
+
+.scoreValue {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-sage);
+}
+
+.scoreTrack {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background-color: rgba(47, 111, 78, 0.16);
+  overflow: hidden;
+}
+
+.scoreFill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background-color: var(--color-sage);
+  transition: width 400ms ease;
+}
+
+.tagSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tagHeading {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-subtle);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dietPill,
+.dishPill {
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-full);
+  font-size: 0.82rem;
+  font-weight: 600;
   text-transform: capitalize;
+}
+
+.dietPill {
+  background-color: var(--color-sage-soft);
+  color: var(--color-sage);
+}
+
+.dishPill {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.contentGrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.contentCard {
+  padding: var(--space-8);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.sectionTitle {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.richText {
+  max-width: 72ch;
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: var(--color-ink-muted);
+  overflow-wrap: break-word;
+}
+
+.richText a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.richText ol,
+.richText ul {
+  padding-left: var(--space-6);
+  margin: var(--space-3) 0;
+}
+
+.richText li {
+  margin-bottom: var(--space-2);
+}
+
+.errorCard {
+  max-width: 520px;
+  margin: var(--space-8) auto;
+  padding: var(--space-10) var(--space-6);
+  text-align: center;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.errorTitle {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--color-ink);
+}
+
+.errorText {
+  margin: 0 0 var(--space-6);
+  color: var(--color-danger);
+}
+
+.primaryLink {
+  display: inline-flex;
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+@media screen and (max-width: 820px) {
+  .page {
+    padding: var(--space-6) var(--space-4) var(--space-10);
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+    padding: var(--space-4);
+  }
+
+  .contentCard {
+    padding: var(--space-5);
+  }
 }

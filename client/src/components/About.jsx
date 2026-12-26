@@ -1,74 +1,77 @@
-import styles from "./Loading.module.css"
-import { NavLink } from 'react-router-dom';
-import React, { Fragment, useState } from 'react';
-import { Document, Page, pdfjs } from 'react-pdf';
+import React, { useEffect, useState } from "react";
+import { NavLink } from "react-router-dom";
+import { Document, Page, pdfjs } from "react-pdf";
 import pdf from "../assets/Curriculum_Nestor2017.pdf";
+import styles from "./About.module.css";
 
-const url = pdf;
+pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
+
 export default function About() {
-  pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
   const [numPages, setNumPages] = useState(null);
   const [pageNumber, setPageNumber] = useState(1);
 
-  /*To Prevent right click on screen*/
-  document.addEventListener("contextmenu", (event) => {
-    event.preventDefault();
-  });
+  useEffect(() => {
+    const preventContextMenu = (event) => {
+      event.preventDefault();
+    };
+    document.addEventListener("contextmenu", preventContextMenu);
+    return () => {
+      document.removeEventListener("contextmenu", preventContextMenu);
+    };
+  }, []);
 
-  /*When document gets loaded successfully*/
-  function onDocumentLoadSuccess({ numPages }) {
-    setNumPages(numPages);
+  function onDocumentLoadSuccess({ numPages: total }) {
+    setNumPages(total);
     setPageNumber(1);
   }
 
   function changePage(offset) {
-    setPageNumber(prevPageNumber => prevPageNumber + offset);
-  }
-
-  function previousPage() {
-    changePage(-1);
-  }
-
-  function nextPage() {
-    changePage(1);
+    setPageNumber((prevPageNumber) => prevPageNumber + offset);
   }
 
   return (
-    <Fragment>
-      <div className={styles.about}>
-        <NavLink exact to="/" className={styles.a}><h1>Néstor Arias</h1></NavLink>
-        <div className="main">
-          <Document
-            file={url}
-            onLoadSuccess={onDocumentLoadSuccess}
-          >
-            <Page pageNumber={pageNumber} />
-          </Document>
-          <div>
-            <div className="pagec">
-              Page {pageNumber || (numPages ? 1 : '--')} of {numPages || '--'}
-            </div>
-            <div className="buttonc">
+    <main className={styles.page}>
+      <div className={styles.container}>
+        <header className={styles.header}>
+          <NavLink to="/home" className={styles.backLink}>
+            <span aria-hidden="true">←</span> Back to Recipes
+          </NavLink>
+          <h1 className={styles.title}>Néstor Arias</h1>
+          <p className={styles.subtitle}>Curriculum Vitae</p>
+        </header>
+
+        <section className={styles.viewerCard}>
+          <div className={styles.documentWrap}>
+            <Document file={pdf} onLoadSuccess={onDocumentLoadSuccess}>
+              <Page pageNumber={pageNumber} />
+            </Document>
+          </div>
+
+          <div className={styles.controls}>
+            <span className={styles.pageInfo}>
+              Page {pageNumber || (numPages ? 1 : "--")} of {numPages || "--"}
+            </span>
+            <div className={styles.buttonGroup}>
               <button
                 type="button"
                 disabled={pageNumber <= 1}
-                onClick={previousPage}
-                className="Pre"
-
+                onClick={() => changePage(-1)}
+                className={styles.navButton}
               >
                 Previous
               </button>
               <button
                 type="button"
-                disabled={pageNumber >= numPages}
-                onClick={nextPage}
+                disabled={!numPages || pageNumber >= numPages}
+                onClick={() => changePage(1)}
+                className={styles.navButton}
               >
                 Next
               </button>
             </div>
           </div>
-        </div>
+        </section>
       </div>
-    </Fragment>
+    </main>
   );
 }

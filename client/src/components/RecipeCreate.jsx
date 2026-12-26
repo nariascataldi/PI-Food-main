@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { getDiets } from "../redux/actions";
-import styles from './RecipeCreate.module.css';
+import styles from "./RecipeCreate.module.css";
 import axios from "axios";
 
 function validate(post) {
@@ -11,41 +11,47 @@ function validate(post) {
   let errors = {};
 
   if (!post.title) {
-    errors.title = 'Enter recipe name';
+    errors.title = "Enter recipe name";
   } else if (!testTitle.test(post.title)) {
-    errors.title = 'Start the title with capital letter. Only characters "":.,_- are accepted';
+    errors.title =
+      'Start the title with capital letter. Only characters "":.,_- are accepted';
   }
 
   if (!post.summary) {
-    errors.summary = 'Write a short summary';
+    errors.summary = "Write a short summary";
   } else if (100 <= post.summary.length) {
-    errors.summary = 'Not exceed 100 characters';
+    errors.summary = "Not exceed 100 characters";
   } else if (!testTitle.test(post.summary)) {
-    errors.summary = 'Start summary with capital letter. Only characters "":.,_- are accepted';
+    errors.summary =
+      'Start summary with capital letter. Only characters "":.,_- are accepted';
   }
 
   if (!post.creditsText) {
-    errors.creditsText = 'Enter who the Honors are for';
+    errors.creditsText = "Enter who the Honors are for";
   } else if (!testTitle.test(post.creditsText)) {
-    errors.creditsText = 'Start with capital letter. Only characters "":.,_- are accepted';
+    errors.creditsText =
+      'Start with capital letter. Only characters "":.,_- are accepted';
   }
 
   if (!post.healthScore || post.healthScore < 0 || post.healthScore > 100) {
-    errors.healthScore = 'Enter a value from 0 to 100';
+    errors.healthScore = "Enter a value from 0 to 100";
   }
 
   if (!post.analyzedInstructions.length) {
-    errors.analyzedInstructions = 'Write a series of steps on how to cook the recipe';
+    errors.analyzedInstructions =
+      "Write a series of steps on how to cook the recipe";
   } else if (!testTitle.test(post.analyzedInstructions)) {
-    errors.analyzedInstructions = 'Start with capital letter. Only characters "":.,_- are accepted';
+    errors.analyzedInstructions =
+      'Start with capital letter. Only characters "":.,_- are accepted';
   }
 
   if (!post.image || !imgValidate.test(post.image)) {
-    errors.image = 'Enter the URL of a representative image in jpg or png format';
+    errors.image =
+      "Enter the URL of a representative image in jpg or png format";
   }
 
   if (!post.diet.length) {
-    errors.diet = 'Choose at least one type of diet';
+    errors.diet = "Choose at least one type of diet";
   }
   return errors;
 }
@@ -88,12 +94,12 @@ export default function RecipeCreate() {
       return;
     }
     try {
-      await axios.post('/recipes', post);
-      alert('¡Receta creada con éxito!');
+      await axios.post("/recipes", post);
+      alert("¡Receta creada con éxito!");
       setPost(initialPostState);
       setErrors({});
     } catch (error) {
-      alert('Error creating recipe');
+      alert("Error creating recipe");
     }
   }
 
@@ -129,79 +135,218 @@ export default function RecipeCreate() {
     setErrors(validate(updatedPost));
   }
 
+  const showImagePreview = Boolean(post.image && !errors.image);
+
   return (
-    <div className={styles.container}>
-      <div className={styles.bkgcolor}>
-        <div className={styles.form}>
-          <h1>Please fill in all the fields</h1>
-          <form onSubmit={(e) => handleSubmit(e)}>
-            <div>
-              <label>🏷 Title</label>
-              <input type="text" value={post.title} key='title' name='title' onChange={(e) => handleInputChange(e)} />
-              {errors.title && <p>{errors.title}</p>}
+    <main className={styles.page}>
+      <div className={styles.card}>
+        <div className={styles.header}>
+          <span className={styles.eyebrow}>New Recipe</span>
+          <h1 className={styles.title}>Please fill in all the fields</h1>
+          <p className={styles.subtitle}>
+            Share a recipe with the community including summary, health score,
+            step-by-step instructions, and diet tags.
+          </p>
+        </div>
+
+        <form className={styles.form} onSubmit={handleSubmit} noValidate>
+          <div className={styles.gridTwo}>
+            <div className={styles.field}>
+              <label htmlFor="recipe-title" className={styles.label}>
+                Title
+              </label>
+              <input
+                id="recipe-title"
+                type="text"
+                value={post.title}
+                name="title"
+                placeholder="e.g. Lemon Risotto"
+                onChange={handleInputChange}
+                className={`${styles.input} ${errors.title ? styles.inputError : ""}`}
+              />
+              {errors.title && (
+                <p className={styles.errorText} role="alert">
+                  {errors.title}
+                </p>
+              )}
             </div>
-            <div>
-              <label>📝 Summary</label>
-              <input type='text' value={post.summary} key='summary' name='summary' onChange={(e) => handleInputChange(e)} />
-              {errors.summary && <p>{errors.summary}</p>}
+
+            <div className={styles.field}>
+              <label htmlFor="recipe-score" className={styles.label}>
+                Health Score (0–100)
+              </label>
+              <input
+                id="recipe-score"
+                type="number"
+                min="0"
+                max="100"
+                value={post.healthScore}
+                name="healthScore"
+                onChange={handleInputChange}
+                className={`${styles.input} ${
+                  errors.healthScore ? styles.inputError : ""
+                }`}
+              />
+              {errors.healthScore && (
+                <p className={styles.errorText} role="alert">
+                  {errors.healthScore}
+                </p>
+              )}
             </div>
-            <div>
-              <label>👏👏👏 Applause for</label>
-              <textarea value={post.creditsText} key='creditsText' name='creditsText' onChange={(e) => handleInputChange(e)} />
-              {errors.creditsText && <p>{errors.creditsText}</p>}
-            </div>
-            <div>
-              <label>❤️ Health Score</label>
-              <input type="number" min="0" max='100' value={post.healthScore} key='healthScore' name='healthScore' onChange={(e) => handleInputChange(e)} />
-              {errors.healthScore && <p>{errors.healthScore}</p>}
-            </div>
-            <div>
-              <label>📷 Image</label>
-              <input type="text" value={post.image} key='image' name='image' onChange={(e) => handleInputChange(e)} />
-              {errors.image && <p>{errors.image}</p>}
-            </div>
-            <div>
-              <label>💃🕺 Instructions</label>
-              <textarea value={post.analyzedInstructions} key='analyzedInstructions' name='analyzedInstructions' onChange={(e) => handleSteps(e)} />
-              {errors.analyzedInstructions && <p>{errors.analyzedInstructions}</p>}
-            </div>
-            <div>
-              <select
-                onChange={(e) => handleSelectDiets(e)}
-                defaultValue='default'
-                className={styles.dietSelect}
-              >
-                <option value="default" disabled className={styles.dietOption}>Choose diets</option>
-                {diet &&
-                  diet.map((d) => (
-                    <option value={d.title} key={d.id || d.title} className={styles.dietOption}>
-                      {d.title}
-                    </option>
-                  ))}
-              </select>
-              {errors.diet && <p style={{ float: 'right' }}>{errors.diet}</p>}
-              {post.diet.map((d) => (
-                <div key={d} className={styles.divdiets}>
-                  <p className={styles.selecteddiets}>{d}</p>
-                  <button
-                    type="button"
-                    onClick={() => handleDietDelete(d)}
-                    className={styles.buttonclose}
-                  >
-                    X
-                  </button>
-                </div>
-              ))}
-            </div>
-            <button type='submit' className={styles.createButton} disabled={!post.title}>
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="recipe-summary" className={styles.label}>
+              Summary
+            </label>
+            <input
+              id="recipe-summary"
+              type="text"
+              value={post.summary}
+              name="summary"
+              placeholder="A brief description under 100 characters"
+              onChange={handleInputChange}
+              className={`${styles.input} ${errors.summary ? styles.inputError : ""}`}
+            />
+            {errors.summary && (
+              <p className={styles.errorText} role="alert">
+                {errors.summary}
+              </p>
+            )}
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="recipe-credits" className={styles.label}>
+              Applause for (Credits)
+            </label>
+            <textarea
+              id="recipe-credits"
+              rows={2}
+              value={post.creditsText}
+              name="creditsText"
+              placeholder="Who inspired this dish?"
+              onChange={handleInputChange}
+              className={`${styles.textarea} ${
+                errors.creditsText ? styles.inputError : ""
+              }`}
+            />
+            {errors.creditsText && (
+              <p className={styles.errorText} role="alert">
+                {errors.creditsText}
+              </p>
+            )}
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="recipe-image" className={styles.label}>
+              Image URL (.jpg or .png)
+            </label>
+            <input
+              id="recipe-image"
+              type="text"
+              value={post.image}
+              name="image"
+              placeholder="https://example.com/dish.jpg"
+              onChange={handleInputChange}
+              className={`${styles.input} ${errors.image ? styles.inputError : ""}`}
+            />
+            {errors.image && (
+              <p className={styles.errorText} role="alert">
+                {errors.image}
+              </p>
+            )}
+            {showImagePreview && (
+              <div className={styles.previewWrap}>
+                <img
+                  src={post.image}
+                  alt="Recipe preview"
+                  className={styles.previewImg}
+                />
+              </div>
+            )}
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="recipe-instructions" className={styles.label}>
+              Instructions
+            </label>
+            <textarea
+              id="recipe-instructions"
+              rows={4}
+              value={post.analyzedInstructions}
+              name="analyzedInstructions"
+              placeholder="Step-by-step cooking instructions"
+              onChange={handleSteps}
+              className={`${styles.textarea} ${
+                errors.analyzedInstructions ? styles.inputError : ""
+              }`}
+            />
+            {errors.analyzedInstructions && (
+              <p className={styles.errorText} role="alert">
+                {errors.analyzedInstructions}
+              </p>
+            )}
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="recipe-diets" className={styles.label}>
+              Diet types
+            </label>
+            <select
+              id="recipe-diets"
+              onChange={handleSelectDiets}
+              defaultValue="default"
+              className={`${styles.select} ${errors.diet ? styles.inputError : ""}`}
+            >
+              <option value="default" disabled>
+                Choose diets
+              </option>
+              {diet &&
+                diet.map((d) => (
+                  <option value={d.title} key={d.id || d.title}>
+                    {d.title}
+                  </option>
+                ))}
+            </select>
+            {errors.diet && (
+              <p className={styles.errorText} role="alert">
+                {errors.diet}
+              </p>
+            )}
+
+            {post.diet.length > 0 && (
+              <div className={styles.chips}>
+                {post.diet.map((d) => (
+                  <div key={d} className={styles.chip}>
+                    <span className={styles.chipLabel}>{d}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleDietDelete(d)}
+                      className={styles.chipRemove}
+                      aria-label={`Remove ${d}`}
+                    >
+                      X
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className={styles.actions}>
+            <Link to="/home" className={styles.backButton}>
+              Back
+            </Link>
+            <button
+              type="submit"
+              className={styles.submitButton}
+              disabled={!post.title}
+            >
               Submit!
             </button>
-          </form>
-          <Link to='/home'>
-            <button className={styles.createButton}>Back</button>
-          </Link>
-        </div>
+          </div>
+        </form>
       </div>
-    </div>
+    </main>
   );
 }

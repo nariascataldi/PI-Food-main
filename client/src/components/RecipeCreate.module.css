@@ -1,157 +1,266 @@
-.container {
+.page {
+  flex: 1;
+  background-color: var(--color-bg);
+  padding: var(--space-8) var(--space-5) var(--space-12);
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  height: 90vh;
-  background-image: url('../assets/image/background-images/LandingPage/manta.png');
-  background-size: cover;
-  width: 100%;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
+  justify-content: center;
+  align-items: flex-start;
 }
 
-
-.bkgcolor {
-  position: absolute;
-  background-color: rgba(255, 255, 255, 0.253);
-  height: 90vh;
+.card {
   width: 100%;
-  border-radius: 20rem;
+  max-width: 760px;
+  padding: var(--space-8);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.header {
+  margin-bottom: var(--space-8);
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.2vw, 2.25rem);
+  font-weight: 700;
+  color: var(--color-ink);
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 0 auto;
+  max-width: 52ch;
+  color: var(--color-ink-muted);
+  font-size: 0.95rem;
 }
 
 .form {
-  background-color: rgba(0, 0, 0, 0.4);
-  color: white;
-  border: 1px solid #f1f1f1;
-  border-radius: 1rem;
-  position: absolute;
-  /* height: 40vh; */
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 2;
-  width: 60%;
-  padding: 20px;
-  /* text-align: center; */
-}
-
-form {
-  color: blanchedalmond;
-  font-family: 'Droid serif', serif;
-  font-size: 36px;
-  font-weight: 400;
-  font-style: italic;
-  line-height: 44px;
-  margin: 0 0 12px;
-  text-align: center;
   display: flex;
   flex-direction: column;
+  gap: var(--space-5);
 }
 
-label {
-  font-style: italic;
-  font-family: 'Droid serif', serif;
-  font-size: x-large;
-  font-weight: 100;
-  color: blanchedalmond;
+.gridTwo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--space-5);
 }
 
-textarea {
-  float: right;
-  resize: none;
-  border: 2px solid #ccc;
-  border-radius: 4px;
-  width: 60%;
-  padding: 5px;
-  margin: 5px;
-  transition: width .35s ease-in-out;
-  background: transparent;
-  color: blanchedalmond;
-  font-size: large;
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
-input {
-  float: right;
-  width: 60%;
-  border: 2px solid #ccc;
-  border-radius: 4px;
-  padding: 5px;
-  margin: 5px;
-  transition: width .35s ease-in-out;
-  background: transparent;
-  color: blanchedalmond;
-  font-size: large;
+.label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-ink);
 }
 
-p {
-  display: none;
+.input,
+.textarea,
+.select {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-size: 0.95rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
-textarea:focus~p,
-input:focus~p,
-select:focus~p {
-  display: block;
-  margin: 2px;
-  padding: 2px;
-  border: 2px solid orangered;
-  border-radius: 5px;
-  width: 30%;
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--color-ink-subtle);
 }
 
-.dietSelect {
-  background: transparent;
-  margin: 5px 0;
-  padding: 5px 0;
-  font-size: large;
-  color: blanchedalmond;
-  border: 1px solid white;
-  border-radius: 5px;
+.textarea {
+  resize: vertical;
+  min-height: 76px;
 }
 
-.dietOption {
-  color: black;
+.input:focus,
+.textarea:focus,
+.select:focus {
+  outline: none;
+  background-color: var(--color-surface);
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
 }
 
-.createButton {
-  padding: 5px;
-  margin: 5px;
-  width: 200px;
-  font-size: large;
-  border-radius: 5px;
-  border: 2px solid rgb(212, 79, 79);
-  background-color: white;
-  color: rgb(212, 79, 79);
+.inputError {
+  border-color: var(--color-danger);
+  background-color: var(--color-danger-soft);
+}
+
+.inputError:focus {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.2);
+}
+
+.errorText {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--color-danger);
+}
+
+.previewWrap {
+  margin-top: var(--space-2);
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-subtle);
+}
+
+.previewImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.3rem 0.45rem 0.3rem 0.75rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-sage-soft);
+  border: 1px solid rgba(47, 111, 78, 0.2);
+  color: var(--color-sage);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.chipLabel {
+  line-height: 1;
+}
+
+.chipRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(47, 111, 78, 0.14);
+  color: var(--color-sage);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.chipRemove:hover {
+  background-color: var(--color-danger);
+  color: #FFFFFF;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.submitButton,
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-full);
+  font-size: 0.95rem;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
-  transition-duration: 0.4s;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast), transform var(--transition-fast);
 }
 
-.createButton:hover {
-  background-color: rgba(150, 212, 79, 0.73);
-  color: white;
+.submitButton {
+  border: 1px solid var(--color-primary);
+  background-color: var(--color-primary);
+  color: #FFFFFF;
 }
 
-.divdiets {
-  display: inline-block;
-  margin: 5px;
-  padding: 5px;
-  border: 1px solid white;
-  border-radius: 5px;
+.submitButton:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  transform: translateY(-1px);
 }
 
-.selecteddiets {
-  display: contents;
-  font-size: large;
-  padding: 10px;
-  color: blanchedalmond;
+.submitButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
-.buttonclose {
-  margin: 4px;
-  border-radius: 1rem;
-  background-color: white;
-  border: 1px rgb(212, 79, 79);
-  color: rgb(212, 79, 79);
+.backButton {
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.backButton:hover {
+  background-color: var(--color-surface-subtle);
+  border-color: var(--color-ink-muted);
+}
+
+@media screen and (max-width: 640px) {
+  .page {
+    padding: var(--space-5) var(--space-3) var(--space-8);
+  }
+
+  .card {
+    padding: var(--space-5);
+  }
+
+  .gridTwo {
+    grid-template-columns: 1fr;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+  }
+
+  .submitButton,
+  .backButton {
+    width: 100%;
+  }
 }

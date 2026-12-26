@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router";
 import { Link } from "react-router-dom";
 import { cleanDetail, recipeDetail } from "../redux/actions";
-import style from "./Detail.module.css";
+import styles from "./Detail.module.css";
 import Loading from "./Loading";
 
 export default function RecipeDetail() {
@@ -18,74 +18,127 @@ export default function RecipeDetail() {
     return () => dispatch(cleanDetail());
   }, [dispatch, id]);
 
-  const recipe = detailedRecipe && detailedRecipe.length > 0 ? detailedRecipe[0] : null;
+  const recipe =
+    detailedRecipe && detailedRecipe.length > 0 ? detailedRecipe[0] : null;
+  const clampedScore = Math.max(
+    0,
+    Math.min(100, Number(recipe?.healthScore) || 0)
+  );
 
   return (
-    <div className={style.component}>
-      {loading ? (
-        <div className={style.loading}>
+    <main className={styles.page}>
+      <div className={styles.container}>
+        <Link to="/home" className={styles.backLink}>
+          <span aria-hidden="true">←</span> Back to Recipes
+        </Link>
+
+        {loading ? (
           <Loading />
-        </div>
-      ) : error ? (
-        <div className={style.detailContainer}>
-          <p className={style.p}>{error}</p>
-          <Link to='/home'>
-            <h3 className={style.h3}>Back to Home</h3>
-          </Link>
-        </div>
-      ) : recipe ? (
-        <div>
-          <Link to='/home'>
-            <h1 className={style.title}>{recipe.title}</h1>
-          </Link>
-          <div className={style.imgContainer}>
-            <img
-              src={recipe.image}
-              alt='img not found'
-              width="500px"
-              height="400px"
-              className={style.img}
-            />
+        ) : error ? (
+          <div className={styles.errorCard} role="alert">
+            <h1 className={styles.errorTitle}>Could not load recipe</h1>
+            <p className={styles.errorText}>{error}</p>
+            <Link to="/home" className={styles.primaryLink}>
+              Back to Home
+            </Link>
           </div>
-          <div className={style.detailContainer}>
-            <h3 className={style.h3}>Healthy Food level: {recipe.healthScore}</h3>
-            {recipe.dishTypes && recipe.dishTypes.length > 0 && (
-              <>
-                <h3 className={style.h3}>Dish types:</h3>
-                <ul className={style.p}>
-                  {recipe.dishTypes.map((dt, index) => (
-                    <li key={`${dt}-${index}`} className={style.li}>
-                      {dt}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-            <h3 className={style.h3}>Instructions:</h3>
-            <p
-              className={style.p}
-              dangerouslySetInnerHTML={{ __html: recipe.analyzedInstructions }}
-            ></p>
-            <h3 className={style.h3}>Summary:</h3>
-            <p
-              className={style.p}
-              dangerouslySetInnerHTML={{ __html: recipe.summary }}
-            ></p>
-            <h3 className={style.h3}>Diet types:</h3>
-            <ul className={style.p}>
-              {recipe.diets?.map((d, index) => (
-                <li key={d.id || d.title || index} className={style.li}>
-                  {d.title || d}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      ) : (
-        <div className={style.loading}>
+        ) : recipe ? (
+          <article className={styles.article}>
+            <section className={styles.hero}>
+              <div className={styles.imageWrap}>
+                <img
+                  src={recipe.image}
+                  alt={recipe.title}
+                  className={styles.image}
+                />
+              </div>
+
+              <div className={styles.meta}>
+                <h1 className={styles.title}>{recipe.title}</h1>
+
+                {recipe.creditsText && (
+                  <p className={styles.credits}>By {recipe.creditsText}</p>
+                )}
+
+                <div className={styles.scoreCard}>
+                  <div className={styles.scoreHeader}>
+                    <span className={styles.scoreLabel}>Healthy Food level</span>
+                    <span className={styles.scoreValue}>{clampedScore}/100</span>
+                  </div>
+                  <div
+                    className={styles.scoreTrack}
+                    role="progressbar"
+                    aria-valuenow={clampedScore}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label="Health score"
+                  >
+                    <div
+                      className={styles.scoreFill}
+                      style={{ width: `${clampedScore}%` }}
+                    />
+                  </div>
+                </div>
+
+                {recipe.diets && recipe.diets.length > 0 && (
+                  <div className={styles.tagSection}>
+                    <h2 className={styles.tagHeading}>Diet types</h2>
+                    <ul className={styles.tags}>
+                      {recipe.diets.map((d, index) => {
+                        const label = typeof d === "string" ? d : d?.title;
+                        if (!label) return null;
+                        return (
+                          <li
+                            key={d.id || label || index}
+                            className={styles.dietPill}
+                          >
+                            {label}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+
+                {recipe.dishTypes && recipe.dishTypes.length > 0 && (
+                  <div className={styles.tagSection}>
+                    <h2 className={styles.tagHeading}>Dish types</h2>
+                    <ul className={styles.tags}>
+                      {recipe.dishTypes.map((dt, index) => (
+                        <li key={`${dt}-${index}`} className={styles.dishPill}>
+                          {dt}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            <section className={styles.contentGrid}>
+              <div className={styles.contentCard}>
+                <h2 className={styles.sectionTitle}>Summary</h2>
+                <div
+                  className={styles.richText}
+                  dangerouslySetInnerHTML={{ __html: recipe.summary || "" }}
+                />
+              </div>
+
+              <div className={styles.contentCard}>
+                <h2 className={styles.sectionTitle}>Instructions</h2>
+                <div
+                  className={styles.richText}
+                  dangerouslySetInnerHTML={{
+                    __html: recipe.analyzedInstructions || "No instructions provided.",
+                  }}
+                />
+              </div>
+            </section>
+          </article>
+        ) : (
           <Loading />
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </main>
   );
 }
