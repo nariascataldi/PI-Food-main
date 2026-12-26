@@ -126,12 +126,24 @@ export default function RecipeDetail() {
 
               <div className={styles.contentCard}>
                 <h2 className={styles.sectionTitle}>Instructions</h2>
-                <div
-                  className={styles.richText}
-                  dangerouslySetInnerHTML={{
-                    __html: recipe.analyzedInstructions || "No instructions provided.",
-                  }}
-                />
+                {Array.isArray(recipe.analyzedInstructions) ? (
+                  recipe.analyzedInstructions.length > 0 ? (
+                    <ol className={styles.richText}>
+                      {recipe.analyzedInstructions.map((step, index) => (
+                        <li key={index}>{typeof step === "string" ? step : step?.step || ""}</li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p className={styles.richText}>No instructions provided.</p>
+                  )
+                ) : (
+                  <div
+                    className={styles.richText}
+                    dangerouslySetInnerHTML={{
+                      __html: recipe.analyzedInstructions || "No instructions provided.",
+                    }}
+                  />
+                )}
               </div>
             </section>
           </article>

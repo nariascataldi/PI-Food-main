@@ -1,13 +1,19 @@
 const axios = require('axios');
-const { API_KEY, API_RECIPES_INFO, API_INFORMATION } = require('../utils/config');
+const {
+  API_KEY,
+  buildComplexSearchUrl,
+  buildRecipeInformationUrl,
+} = require('../utils/config');
 const { cacheService } = require('./cache.service');
 
 const DEFAULT_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const RECIPES_CACHE_KEY = 'spoonacular:recipes';
+const RECIPE_BY_ID_CACHE_PREFIX = 'spoonacular:recipe:';
 
 /**
  * Extracts normalized, deduplicated diet objects and boolean diet flags
  * from a Spoonacular recipe payload.
+ * Considers both boolean flags (`vegetarian`, `vegan`, `glutenFree`) and `diets`.
  * @param {object} recipe
  * @returns {{ vegetarian: boolean, vegan: boolean, glutenFree: boolean, diets: Array<{ title: string }> }}
  */
@@ -72,8 +78,8 @@ function normalizeSpoonacularRecipe(elApi) {
 }
 
 /**
- * Fetches up to 100 recipes from Spoonacular with an in-memory TTL cache.
- * Returns an empty array if API_KEY is missing.
+ * Fetches up to 100 recipes from Spoonacular complexSearch with addRecipeInformation=true
+ * and caches the normalized result. Returns an empty array if API_KEY is missing.
  * @param {{ ttlMs?: number, forceRefresh?: boolean }} [options]
  * @returns {Promise<Array<object>>}
  */
@@ -87,14 +93,12 @@ async function fetchSpoonacularRecipes(options = {}) {
     }
   }
 
-  if (!API_KEY && !process.env.API_KEY) {
+  const apiKey = process.env.API_KEY || API_KEY;
+  if (!apiKey) {
     return [];
   }
 
-  const url = process.env.API_KEY
-    ? `https://api.spoonacular.com/recipes/complexSearch?apiKey=${process.env.API_KEY}&number=100&addRecipeInformation=true`
-    : API_RECIPES_INFO;
-
+  const url = buildComplexSearchUrl(apiKey);
   const response = await axios.get(url);
   const results = Array.isArray(response?.data?.results) ? response.data.results : [];
   const normalized = results.map(normalizeSpoonacularRecipe);
@@ -105,18 +109,36 @@ async function fetchSpoonacularRecipes(options = {}) {
 }
 
 /**
- * Fetches a single recipe by numeric Spoonacular ID.
+ * Fetches a single recipe by numeric Spoonacular ID using
+ * GET /recipes/{id}/information with TTL caching.
  * @param {string|number} id
+ * @param {{ ttlMs?: number, forceRefresh?: boolean }} [options]
  * @returns {Promise<object|null>}
  */
-async function fetchSpoonacularRecipeById(id) {
-  const apiKey = process.env.API_KEY || API_KEY;
-  if (!apiKey) return null;
+async function fetchSpoonacularRecipeById(id, options = {}) {
+  const ttlMs = typeof options.ttlMs === 'number' ? options.ttlMs : DEFAULT_CACHE_TTL_MS;
+  const cacheKey = `${RECIPE_BY_ID_CACHE_PREFIX}${id}`;
 
-  const url = API_INFORMATION.replace('{id}', id).replace(API_KEY, apiKey);
+  if (!options.forceRefresh) {
+    const cached = await cacheService.get(cacheKey);
+    if (cached) {
+      return cached;
+    }
+  }
+
+  const apiKey = process.env.API_KEY || API_KEY;
+  if (!apiKey) {
+    return null;
+  }
+
+  const url = buildRecipeInformationUrl(id, apiKey);
   const response = await axios.get(url);
   if (!response?.data) return null;
-  return normalizeSpoonacularRecipe(response.data);
+
+  const normalized = normalizeSpoonacularRecipe(response.data);
+  await cacheService.set(cacheKey, normalized, ttlMs);
+
+  return normalized;
 }
 
 /**
@@ -129,6 +151,7 @@ function clearCache() {
 module.exports = {
   DEFAULT_CACHE_TTL_MS,
   RECIPES_CACHE_KEY,
+  RECIPE_BY_ID_CACHE_PREFIX,
   extractDiets,
   normalizeSpoonacularRecipe,
   fetchSpoonacularRecipes,

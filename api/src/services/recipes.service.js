@@ -42,24 +42,30 @@ async function getRecipesByName(name) {
 
 /**
  * Finds a single recipe by its Spoonacular numeric ID or database UUID.
+ * For numeric IDs, queries /recipes/{id}/information (cached) first to avoid
+ * triggering a full 100-recipe complexSearch when unnecessary, falling back to
+ * getAllRecipes() if no API key / remote result is available.
+ * For non-numeric IDs (UUIDs), queries the local database directly.
  * @param {string|number} id
  * @returns {Promise<object|null>}
  */
 async function getRecipeById(id) {
-  const allRecipes = await getAllRecipes();
   const target = String(id);
-  const found = allRecipes.find((r) => String(r.id) === target);
-  if (found) return found;
 
   if (/^\d+$/.test(target)) {
     try {
-      return await spoonacularService.fetchSpoonacularRecipeById(target);
+      const directMatch = await spoonacularService.fetchSpoonacularRecipeById(target);
+      if (directMatch) return directMatch;
     } catch (error) {
-      return null;
+      // Fall back to cached/stubbed collection below
     }
+
+    const allRecipes = await getAllRecipes();
+    return allRecipes.find((r) => String(r.id) === target) || null;
   }
 
-  return null;
+  const dbRecipes = await getDbRecipes();
+  return dbRecipes.find((r) => String(r.id) === target) || null;
 }
 
 /**

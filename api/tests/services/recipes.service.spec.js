@@ -47,7 +47,24 @@ describe('recipes.service', () => {
     expect(found[0].id).to.equal(1);
   });
 
-  it('getRecipeById finds by UUID or numeric ID and returns null if missing', async () => {
+  it('getRecipeById prefers fetchSpoonacularRecipeById for numeric IDs without calling complexSearch', async () => {
+    let complexSearchCalled = false;
+    spoonacularService.fetchSpoonacularRecipes = async () => {
+      complexSearchCalled = true;
+      return [];
+    };
+    spoonacularService.fetchSpoonacularRecipeById = async (id) => ({
+      id: Number(id),
+      title: 'Direct Info Recipe',
+    });
+    Recipe.findAll = async () => [];
+
+    const match = await recipesService.getRecipeById('716426');
+    expect(match).to.deep.equal({ id: 716426, title: 'Direct Info Recipe' });
+    expect(complexSearchCalled).to.equal(false);
+  });
+
+  it('getRecipeById finds by UUID or numeric ID fallback and returns null if missing', async () => {
     spoonacularService.fetchSpoonacularRecipes = async () => [{ id: 42, title: 'Tacos' }];
     spoonacularService.fetchSpoonacularRecipeById = async () => null;
     Recipe.findAll = async () => [{ id: 'abc-uuid', title: 'Locro' }];
