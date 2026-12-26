@@ -1,29 +1,27 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import styles from './LandingPage.module.css';
+import styles from "./LandingPage.module.css";
 
 function LandingPage() {
-  console.log("Bienvenidos")
-//   function saludos(){
-//     console.log('Aguarde que lo redirecciono. Gracias');
-//     console.log('Mis disculpas, estoy en el stack del Event Loop, :)')
-//     redirectStack();
-// }
-// function redirectStack() { 
-//   setTimeout(function(){ window.location.href = "http://localhost:3000/home"; }, 10000); }
-//   setTimeout(saludos, 3000);
-  
   return (
-    <div className={styles.LandingPage}>
-      <div className={styles.Tabla}>
-        <div className={styles.home}>
-          <Link to='/home'>
-            <button className={styles.button} id='button'>Recetas</button>
+    <main className={styles.landing}>
+      <div className={styles.overlay} />
+      <section className={styles.content}>
+        <span className={styles.eyebrow}>Culinary Explorer</span>
+        <h1 className={styles.title}>Discover Wholesome Recipes</h1>
+        <p className={styles.subtitle}>
+          Explore curated dishes from around the world, filter by dietary
+          preferences, compare health scores, and share your own creations.
+        </p>
+        <div className={styles.actions}>
+          <Link to="/home" className={styles.cta}>
+            Recetas
+            <span aria-hidden="true" className={styles.ctaArrow}>→</span>
           </Link>
-
         </div>
-      </div>
-    </div>
-  )
+      </section>
+    </main>
+  );
 }
+
 export default LandingPage;

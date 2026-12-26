@@ -1,0 +1,53 @@
+:root {
+  /* Color Palette — Modern Culinary Editorial */
+  --color-bg: #FAF7F2;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F3EDE2;
+  --color-border: #E6DDD0;
+  --color-border-strong: #D5C8B8;
+
+  --color-ink: #1F1A17;
+  --color-ink-muted: #5C534A;
+  --color-ink-subtle: #8A8075;
+
+  --color-primary: #C85A32;
+  --color-primary-hover: #A94724;
+  --color-primary-soft: #FCEEE8;
+
+  --color-sage: #2F6F4E;
+  --color-sage-soft: #E7F3EC;
+
+  --color-danger: #C0392B;
+  --color-danger-soft: #FDECEA;
+
+  /* Typography */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(31, 26, 23, 0.05), 0 1px 3px rgba(31, 26, 23, 0.04);
+  --shadow-md: 0 6px 18px rgba(31, 26, 23, 0.08), 0 2px 6px rgba(31, 26, 23, 0.04);
+  --shadow-lg: 0 16px 40px rgba(31, 26, 23, 0.14), 0 4px 12px rgba(31, 26, 23, 0.06);
+
+  /* Motion & Focus */
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms ease;
+  --focus-ring: 0 0 0 3px rgba(200, 90, 50, 0.3);
+}
