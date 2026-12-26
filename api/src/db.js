@@ -1,5 +1,6 @@
 require('dotenv').config();
 const { Sequelize } = require('sequelize');
+const pg = require('pg');
 const fs = require('fs');
 const path = require('path');
 
@@ -9,6 +10,8 @@ let sequelize;
 
 if (DATABASE_URL) {
   sequelize = new Sequelize(DATABASE_URL, {
+    dialect: 'postgres',
+    dialectModule: pg,
     logging: false,
     native: false,
     dialectOptions: {
@@ -22,6 +25,7 @@ if (DATABASE_URL) {
   sequelize = new Sequelize({
     database: DB_NAME,
     dialect: 'postgres',
+    dialectModule: pg,
     host: DB_HOST || '0.0.0.0',
     port: 5432,
     username: DB_USER,
