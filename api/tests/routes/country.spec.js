@@ -5,6 +5,7 @@ const app = require('../../src/app.js');
 const { Recipe, Diet } = require('../../src/db.js');
 const spoonacularService = require('../../src/services/spoonacular.service.js');
 const dummyJsonService = require('../../src/services/dummyjson.service.js');
+const syncService = require('../../src/services/sync.service.js');
 
 const agent = session(app);
 
@@ -39,7 +40,9 @@ describe('Recipe and Diet routes', () => {
   let origFetchSpoonacular;
   let origFetchDummy;
   let origFetchDummyById;
+  let origEnsureSeeded;
   let origRecipeFindAll;
+  let origRecipeFindOne;
   let origDietFindAll;
   let origRecipeCreate;
   let addDietCalls;
@@ -48,7 +51,9 @@ describe('Recipe and Diet routes', () => {
     origFetchSpoonacular = spoonacularService.fetchSpoonacularRecipes;
     origFetchDummy = dummyJsonService.fetchDummyJsonRecipes;
     origFetchDummyById = dummyJsonService.fetchDummyJsonRecipeById;
+    origEnsureSeeded = syncService.ensureExternalRecipesSeeded;
     origRecipeFindAll = Recipe.findAll;
+    origRecipeFindOne = Recipe.findOne;
     origDietFindAll = Diet.findAll;
     origRecipeCreate = Recipe.create;
     addDietCalls = [];
@@ -56,6 +61,8 @@ describe('Recipe and Diet routes', () => {
     spoonacularService.fetchSpoonacularRecipes = async () => sampleApiRecipes;
     dummyJsonService.fetchDummyJsonRecipes = async () => [];
     dummyJsonService.fetchDummyJsonRecipeById = async () => null;
+    syncService.ensureExternalRecipesSeeded = async () => ({ skipped: true });
+    Recipe.findOne = async () => null;
     Recipe.findAll = async () => [];
     Diet.findAll = async () => [
       { id: 1, title: 'vegan' },
@@ -74,7 +81,9 @@ describe('Recipe and Diet routes', () => {
     spoonacularService.fetchSpoonacularRecipes = origFetchSpoonacular;
     dummyJsonService.fetchDummyJsonRecipes = origFetchDummy;
     dummyJsonService.fetchDummyJsonRecipeById = origFetchDummyById;
+    syncService.ensureExternalRecipesSeeded = origEnsureSeeded;
     Recipe.findAll = origRecipeFindAll;
+    Recipe.findOne = origRecipeFindOne;
     Diet.findAll = origDietFindAll;
     Recipe.create = origRecipeCreate;
   });

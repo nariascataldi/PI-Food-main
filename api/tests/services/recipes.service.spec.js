@@ -2,6 +2,7 @@ const { expect } = require('chai');
 const { Recipe, Diet } = require('../../src/db');
 const spoonacularService = require('../../src/services/spoonacular.service');
 const dummyJsonService = require('../../src/services/dummyjson.service');
+const syncService = require('../../src/services/sync.service');
 const recipesService = require('../../src/services/recipes.service');
 
 describe('recipes.service', () => {
@@ -9,7 +10,9 @@ describe('recipes.service', () => {
   let origFetchById;
   let origFetchDummy;
   let origFetchDummyById;
+  let origEnsureSeeded;
   let origRecipeFindAll;
+  let origRecipeFindOne;
   let origRecipeCreate;
   let origDietFindAll;
 
@@ -18,12 +21,16 @@ describe('recipes.service', () => {
     origFetchById = spoonacularService.fetchSpoonacularRecipeById;
     origFetchDummy = dummyJsonService.fetchDummyJsonRecipes;
     origFetchDummyById = dummyJsonService.fetchDummyJsonRecipeById;
+    origEnsureSeeded = syncService.ensureExternalRecipesSeeded;
     origRecipeFindAll = Recipe.findAll;
+    origRecipeFindOne = Recipe.findOne;
     origRecipeCreate = Recipe.create;
     origDietFindAll = Diet.findAll;
 
     dummyJsonService.fetchDummyJsonRecipes = async () => [];
     dummyJsonService.fetchDummyJsonRecipeById = async () => null;
+    syncService.ensureExternalRecipesSeeded = async () => ({ skipped: true });
+    Recipe.findOne = async () => null;
   });
 
   afterEach(() => {
@@ -31,7 +38,9 @@ describe('recipes.service', () => {
     spoonacularService.fetchSpoonacularRecipeById = origFetchById;
     dummyJsonService.fetchDummyJsonRecipes = origFetchDummy;
     dummyJsonService.fetchDummyJsonRecipeById = origFetchDummyById;
+    syncService.ensureExternalRecipesSeeded = origEnsureSeeded;
     Recipe.findAll = origRecipeFindAll;
+    Recipe.findOne = origRecipeFindOne;
     Recipe.create = origRecipeCreate;
     Diet.findAll = origDietFindAll;
   });
@@ -135,5 +144,25 @@ describe('recipes.service', () => {
 
     const match = await recipesService.getRecipeById('2');
     expect(match).to.deep.equal({ id: 2, title: 'Dummy Stir-Fry' });
+  });
+
+  it('getAllRecipes serves directly from DB when imported recipes (createInDb: false) exist', async () => {
+    let externalCalled = false;
+    spoonacularService.fetchSpoonacularRecipes = async () => {
+      externalCalled = true;
+      return [];
+    };
+    dummyJsonService.fetchDummyJsonRecipes = async () => {
+      externalCalled = true;
+      return [];
+    };
+    Recipe.findAll = async () => [
+      { id: 'uuid-ext', externalId: '1', title: 'Stored Pizza', createInDb: false },
+      { id: 'uuid-user', title: 'User Recipe', createInDb: true },
+    ];
+
+    const all = await recipesService.getAllRecipes();
+    expect(externalCalled).to.equal(false);
+    expect(all.map((r) => r.title)).to.deep.equal(['Stored Pizza', 'User Recipe']);
   });
 });

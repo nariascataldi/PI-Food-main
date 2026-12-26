@@ -1,6 +1,7 @@
 const { Recipe, Diet } = require('../db');
 const spoonacularService = require('./spoonacular.service');
 const dummyJsonService = require('./dummyjson.service');
+const syncService = require('./sync.service');
 
 /**
  * Fetches all recipes stored in PostgreSQL along with their associated diets.
@@ -41,15 +42,22 @@ async function fetchExternalRecipes() {
 }
 
 /**
- * Returns combined recipes from external API (Spoonacular or DummyJSON fallback)
- * and the local database.
+ * Returns combined recipes using DB-first strategy:
+ * ensures external recipes are lazily seeded in PostgreSQL once, then serves
+ * from DB when imported recipes exist, falling back to live external fetch
+ * only if no imported recipes are present in DB.
  * @returns {Promise<Array<object>>}
  */
 async function getAllRecipes() {
-  const [apiRecipes, dbRecipes] = await Promise.all([
-    fetchExternalRecipes(),
-    getDbRecipes(),
-  ]);
+  await syncService.ensureExternalRecipesSeeded();
+  const dbRecipes = await getDbRecipes();
+  const hasImportedRecipes = dbRecipes.some((r) => r.createInDb === false);
+
+  if (hasImportedRecipes) {
+    return dbRecipes;
+  }
+
+  const apiRecipes = await fetchExternalRecipes();
   return apiRecipes.concat(dbRecipes);
 }
 
@@ -77,6 +85,22 @@ async function getRecipeById(id) {
   const target = String(id);
 
   if (/^\d+$/.test(target)) {
+    if (typeof Recipe.findOne === 'function') {
+      try {
+        const dbExternalMatch = await Recipe.findOne({
+          where: { externalId: target },
+          include: {
+            model: Diet,
+            attributes: ['title'],
+            through: { attributes: [] },
+          },
+        });
+        if (dbExternalMatch) return dbExternalMatch;
+      } catch (error) {
+        // Fall back to external API lookup if DB lookup fails or is unmocked
+      }
+    }
+
     try {
       const directMatch = await spoonacularService.fetchSpoonacularRecipeById(target);
       if (directMatch) return directMatch;
@@ -92,7 +116,7 @@ async function getRecipeById(id) {
     }
 
     const allRecipes = await getAllRecipes();
-    return allRecipes.find((r) => String(r.id) === target) || null;
+    return allRecipes.find((r) => String(r.id) === target || String(r.externalId) === target) || null;
   }
 
   const dbRecipes = await getDbRecipes();
