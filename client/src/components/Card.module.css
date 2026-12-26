@@ -1,98 +1,145 @@
-.team {
-  margin: 5px 5px;
-}
-
-.team .card {
-  position: relative;
-  text-align: center
-}
-
-.team .card .side {
-  width: 400px;
-  height: 250px;
-  transition: 0.5s;
-}
-
-.team .card .side.side1 {
+.card {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1;
-  transform: translateY(100px);
-  position: relative;
-  background-image:url('../assets/image/background-images/LandingPage/manta.png');
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-base), box-shadow var(--transition-base),
+    border-color var(--transition-base);
 }
 
-.team .card:hover .side.side1 {
-  background: deepskyblue;
-  transform: translateY(0);
-}
-.cardDescription{
-  display: grid;
-}
-.team .card .side.side2 {
-  padding: 20px;
-  box-sizing: border-box;
-  box-shadow: 0 20px 20px rgba(0, 0, 0, 0.8);
-  transform: translateY(-150px);
-  position: relative;
-  background: #fff;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-border-strong);
 }
 
-.team .card:hover .side.side2 {
-  transform: translateY(0);
-}
-
-.team .card .side.side2 .img_info .img_h2 {
-  margin: 0;
-}
-
-.team .card .side.side2 .img_info .cardDescription {
-  margin: 0;
-  padding: 0;
-}
-
-.team .card .side.side1 .img_info {
-  opacity: 0.9;
-  transition: 0.5s;
-  text-align: center;
-}
-
-.team .card:hover .side.side1 .img_info {
-  opacity: 1;
-}
-
-.team .card .side.side1 .img_info .img_recipes {
-  max-width: 250px;
-  max-height: 250px;
-}
-
-.team .card .side.side1 .img_info .img_title {
-  text-align: center;
-  font-size: 1.5em;
-  margin: 10px 0 0;
-  padding: 0;
-  color: #fff;
-
-}
-
-.team .card .side.side2 .img_info .cardRead {
-  padding: 5px 15px;
-  border-radius: 50px;
-  background: deepskyblue;
-  color: #fff;
-  margin: 20px 0 0;
-  display: inline-block;
+.mediaLink {
+  display: block;
   text-decoration: none;
-  font-weight: 600;
-  cursor: pointer;
 }
 
-.team .card .side.side2 .img_info .cardRead:hover {
-  background: deepskyblue;
-  color: #fff;
+.media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: var(--color-surface-subtle);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 360ms ease;
+}
+
+.card:hover .image {
+  transform: scale(1.04);
+}
+
+.healthBadge {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 255, 255, 0.94);
+  color: var(--color-sage);
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(4px);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: var(--space-5);
+  gap: var(--space-3);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.titleLink {
+  text-decoration: none;
+  color: inherit;
+  transition: color var(--transition-fast);
+}
+
+.titleLink:hover {
+  color: var(--color-primary);
+}
+
+.diets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dietPill {
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-sage-soft);
+  color: var(--color-sage);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  letter-spacing: 0.01em;
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.credits,
+.creditsMuted {
+  font-size: 0.8rem;
+  color: var(--color-ink-subtle);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 55%;
+}
+
+.cta {
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast), transform var(--transition-fast);
+}
+
+.cta:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
